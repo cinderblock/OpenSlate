@@ -1,4 +1,4 @@
-import { createIdentity, type StoredIdentity, serializeIdentity } from "@openslate/core";
+import type { StoredIdentity } from "@openslate/core";
 import { useState } from "react";
 import { addIdentity, forgetIdentity, forgetPublished } from "../lib/collections";
 import { formatElectionDate, formatLocalDate } from "../lib/dates";
@@ -7,14 +7,17 @@ import { downloadIdentityBackup } from "../lib/identityBackup";
 import { usePublishedSlates } from "../lib/published";
 import { contactToQrText } from "../lib/qr";
 import { track } from "../lib/usage";
+import { CreateIdentity } from "./CreateIdentity";
 import { QrDialog } from "./Qr";
 import { Radio, RadioGroup } from "./ui/Radio";
-import { TextArea, TextField } from "./ui/TextField";
+import { TextArea } from "./ui/TextField";
 
 export function IdentityPanel() {
   const { all: myIdentities, activeKey, setActiveKey } = useActiveIdentity();
 
-  const [genName, setGenName] = useState("");
+  // The create-and-back-up steps stay open from "New identity" until Done,
+  // and whenever there's no identity yet.
+  const [creating, setCreating] = useState(false);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -29,17 +32,6 @@ export function IdentityPanel() {
 
   const effectiveActive =
     activeKey || (myIdentities.length === 1 ? (myIdentities[0]?.publicKey ?? "") : "");
-
-  function generate() {
-    const meta = genName.trim()
-      ? { name: genName.trim(), kind: "individual" }
-      : { kind: "individual" };
-    const stored = serializeIdentity(createIdentity(meta));
-    addIdentity(stored);
-    track({ name: "identity.create" });
-    setGenName("");
-    if (!activeKey) setActiveKey(stored.publicKey);
-  }
 
   function importIdentity() {
     try {
@@ -72,9 +64,7 @@ export function IdentityPanel() {
       <div className="card-columns">
         <div className="card">
           <h3>My identities</h3>
-          {myIdentities.length === 0 ? (
-            <p className="hint">No identities yet — generate one below.</p>
-          ) : (
+          {myIdentities.length === 0 ? null : (
             <RadioGroup
               aria-label="Sign as"
               value={effectiveActive || null}
@@ -110,18 +100,20 @@ export function IdentityPanel() {
             </RadioGroup>
           )}
 
-          <div className="row">
-            <TextField
-              className="grow"
-              aria-label="Display name for a new identity"
-              placeholder="display name (optional)"
-              value={genName}
-              onChange={setGenName}
+          {creating || myIdentities.length === 0 ? (
+            <CreateIdentity
+              onCreated={() => setCreating(true)}
+              onDone={() => setCreating(false)}
+              {...(myIdentities.length > 0 ? { onCancel: () => setCreating(false) } : {})}
+              doneLabel="Done"
             />
-            <button type="button" onClick={generate}>
-              + Generate new identity
-            </button>
-          </div>
+          ) : (
+            <div className="row">
+              <button type="button" onClick={() => setCreating(true)}>
+                + New identity
+              </button>
+            </div>
+          )}
           <details>
             <summary>Import an existing identity (backup JSON)</summary>
             <TextArea

@@ -9,17 +9,22 @@ import { Radio, RadioGroup } from "./ui/Radio";
 import { TextField } from "./ui/TextField";
 
 /**
- * A publisher's first step, where Compose needs it: make a signing identity,
- * then back it up before signing anything with it. `onCreated` fires as soon as
- * the key exists (so the caller keeps this on screen for the backup step),
- * `onDone` once they move on.
+ * Make a signing identity, then back it up before signing anything with it:
+ * a publisher's first step in Compose, and "New identity" on Identities.
+ * `onCreated` fires as soon as the key exists (so the caller keeps this on
+ * screen for the backup step), `onDone` once they move on, `onCancel` (when
+ * given) if they back out before creating one.
  */
 export function CreateIdentity({
   onCreated,
   onDone,
+  onCancel,
+  doneLabel = "Continue to signing →",
 }: {
   onCreated: () => void;
   onDone: () => void;
+  onCancel?: () => void;
+  doneLabel?: string;
 }) {
   const { all, setActiveKey } = useActiveIdentity();
   const [name, setName] = useState("");
@@ -62,7 +67,7 @@ export function CreateIdentity({
             {backedUp ? "Downloaded ✓" : "Download backup"}
           </button>
           <button type="button" className={backedUp ? "primary" : "hollow"} onClick={onDone}>
-            Continue to signing →
+            {doneLabel}
           </button>
         </div>
       </div>
@@ -106,6 +111,11 @@ export function CreateIdentity({
         <button type="button" className="primary" onClick={create}>
           Create identity
         </button>
+        {onCancel && (
+          <button type="button" className="hollow" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
       </div>
     </div>
   );
