@@ -245,6 +245,8 @@ Why it matters: a whole-repo lint run fails, so it can hide new lint failures in
 
 ## An organization can't get its own signed slate into the public catalog
 
+*In progress — org-signed catalog thread, plan in `plans/org-signed-slates.md`.*
+
 Found 2026-11-14 in a run-through of a chapter signing its own slate. The catalog
 (`openslate-public-endorsements`) holds researcher-signed bundles only (`orgs/<slug>/<election>/`),
 and its Sources panel says every entry is "not a slate the organization signed itself". Its
