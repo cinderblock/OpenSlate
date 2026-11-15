@@ -63,15 +63,26 @@ Background: the "Signing run-through" section of `C:\Users\camer\Desktop\plans\o
   the downloaded file anywhere that allows cross-origin reads (GitHub Pages, a Gist, Netlify,
   Cloudflare Pages); Compose checks the address from the browser before offering the link.
   If a voter's fetch fails, Sources says why and links to the file to download and open.
-- **QR**: encodes the link (so a phone camera opens the app), only offered when it fits.
-  When it doesn't, the button says why and points at download/link. `QrDialog` also catches
-  the "too big" error instead of showing an empty box.
+- **QR**: encodes the link (so a phone camera opens the app), only offered when it fits
+  (2,953 bytes, version 40 at correction L). When it doesn't, the hint says why and points at
+  the file and the short link. `QrDialog` also catches the "too big" error instead of showing
+  an empty box, and draws codes at up to 440px so dense ones scan from a screen.
 - Sources opens on `?slate=` / `?from=` with the Add section's paste tab, pre-filled and
   verified, ready for "Add to my sources".
 
 ### 3. Identities page
 
 - Replace the name box + `generate()` with `CreateIdentity` (name, kind, backup step).
+
+### 4. Encrypted identity backup (lower priority, done)
+
+- Core `identityBackup.ts`: `encryptIdentityBackup` / `decryptIdentityBackup`, PBKDF2-SHA256
+  (600k rounds; imports refuse under 100k or over 10M) + AES-256-GCM via WebCrypto. Public key,
+  name and kind stay readable, bound in as associated data. `checkStoredIdentity` checks a plain
+  backup's secret key matches its public key.
+- `IdentityBackupForm`: passphrase twice, "Download encrypted backup" first, "Download without
+  a passphrase" still there. Used in `CreateIdentity`'s backup step and Identities' "Back up".
+- Identities' import: open a file or paste; an encrypted one asks for its passphrase.
 
 ## Progress log
 
@@ -82,10 +93,24 @@ Background: the "Signing run-through" section of `C:\Users\camer\Desktop\plans\o
 - [x] 3. Identities page uses `CreateIdentity`: `9a995f9`. Verified headless
   (`rt/identities.mjs`): named organization key, backup download, Done, "+ New identity" with
   Cancel.
-- [ ] 2. Download, share sheet, packed link, hosted-file link, QR fallback (+ tests)
-- [ ] Headless run-through against a local build
-- [ ] README / SPEC touch-ups, issues closed
-- [ ] (lower priority) Passphrase-encrypted identity backup
+- [x] 2. Download, share sheet, packed link, hosted-file link, QR fallback (+ tests):
+  `0d63585`. Verified headless (`rt/share.mjs`, `rt/share2.mjs`): 179,703-byte `.slate`
+  download that a voter opens from Sources; 32,879-char link that lands a voter on Sources with
+  the slate verified, then "signed by them, 158 positions"; hosted check OK against a host that
+  sends `Access-Control-Allow-Origin: *` and a voter loads it from the short link; example.com
+  (no CORS) gives the explained fallback with a download link; a one-position slate gets a
+  488-byte link and a QR that a second browser scans back to a valid slate.
+- [x] Headless run-through against a local dev build (not the live site: these changes aren't
+  deployed).
+- [x] README updated; all three issues closed in `ISSUES.md`. SPEC unchanged (the share link
+  and backup format are app features, not part of the slate format).
+- [x] (lower priority) Passphrase-encrypted identity backup: `983c0bb`. Verified headless
+  (`rt/backup.mjs`, `rt/plain.mjs`): file has no `secretKey`, wrong passphrase refused, second
+  browser restores the same key; an old plain backup from the live site still imports; a
+  tampered one is refused.
+- Not done here, logged in `ISSUES.md`: CLI copy loses label definitions; CLI can't read an
+  encrypted backup. The Web Share file path (`navigator.share`) only appears on browsers that
+  can share files (phones), so headless Chromium didn't exercise it.
 
 ## Findings / gotchas
 
@@ -99,15 +124,22 @@ Background: the "Signing run-through" section of `C:\Users\camer\Desktop\plans\o
   `lean_for`).
 
 - `openslate adopt --mode copy --into` (CLI) keeps labels but doesn't carry the source's
-  `labels` definitions or context. Not fixed here: another thread has uncommitted edits in
-  `packages/cli/src/index.ts`. Logged in `ISSUES.md`.
+  `labels` definitions or context. Not fixed here: another thread had uncommitted edits in
+  `packages/cli/src/index.ts` at the time. Logged in `ISSUES.md`.
+- A 440px-wide on-screen QR of a 488-byte link scans with jsQR; the same code at 280px didn't.
+  Hence the larger dialog.
+- Chrome's Web Share only passes files with known extensions (`.txt` yes, `.slate` no), so the
+  share menu sends `<name>.slate.txt`; Sources' file picker accepts both.
+- A hosted file on a site without `Access-Control-Allow-Origin` (the SVDSA WordPress site, as
+  of the run-through) can't be read by the app from any origin. No serverless way around that:
+  the voter downloads it from the site and opens it.
 - Headless scripts for this thread live in this session's scratchpad `rt/`
   (`C:\Users\camer\AppData\Local\Temp\claude\6c5ca3f7572ec4e4\348bff96-bbc5-4b7f-8785-fcd864f2af35\scratchpad\rt\`).
   The `BASE` env var picks the site (default: a local `vite --port 5391`).
 
 ## Open questions for the user
 
-(none yet)
+None.
 
 ## Things not to do
 

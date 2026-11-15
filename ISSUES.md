@@ -253,17 +253,6 @@ Found 2026-11-14. SPEC §7 describes an org proving its key with
 Why it matters: a voter can't tell a chapter's real key from someone else claiming its name.
 "Signed by them" proves only the key, not who holds it.
 
-## A full slate can only be shared as a 174 KB block of text (in progress — publish-flow-gaps thread, `plans/publish-flow-gaps.md`)
-
-Found 2026-11-14. After signing 158 positions, Compose offers Copy and Show QR on a
-174,014-character token. No QR can hold that, and there's no download or link. "Load from URL"
-on Sources needs the host to allow cross-origin reads: the Silicon Valley DSA site (WordPress
-behind Cloudflare) sends no `Access-Control-Allow-Origin`. The identity backup an org has to
-pass between officers is also a plain JSON file holding the secret key.
-
-Why it matters: an org has no practical way to hand its slate to voters, and sharing a key means
-emailing an unencrypted private key.
-
 ## `openslate adopt --mode copy` leaves the copied labels undefined
 
 Seen 2026-11-14 while fixing the same gap in Compose (`8e72e20`). `adopt --mode copy --into
