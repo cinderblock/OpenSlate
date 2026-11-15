@@ -243,19 +243,6 @@ from line 26 on. Reproduce: `bun run lint` at the repo root.
 
 Why it matters: a whole-repo lint run fails, so it can hide new lint failures in other files.
 
-## An organization can't get its own signed slate into the public catalog
-
-*In progress — org-signed catalog thread, plan in `plans/org-signed-slates.md`.*
-
-Found 2026-11-14 in a run-through of a chapter signing its own slate. The catalog
-(`openslate-public-endorsements`) holds researcher-signed bundles only (`orgs/<slug>/<election>/`),
-and its Sources panel says every entry is "not a slate the organization signed itself". Its
-README says a firsthand slate should supersede the secondhand one, but there's no way for an org
-to submit one. A chapter-signed slate reaches voters only if each voter pastes it in.
-
-Why it matters: the org gets nothing visible for signing its own slate, so there's no reason
-to sign. This blocks the first org that signs for itself.
-
 ## Domain attestation (`/.well-known/openslate.json`) isn't checked, and identities can't carry a `uri`
 
 Found 2026-11-14. SPEC §7 describes an org proving its key with
