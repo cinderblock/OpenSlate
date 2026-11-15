@@ -1,17 +1,19 @@
-import type { StoredIdentity } from "@openslate/core";
+import type { EncryptedIdentityBackup, StoredIdentity } from "@openslate/core";
 import { useState } from "react";
 import { addIdentity, forgetIdentity, forgetPublished } from "../lib/collections";
 import { formatElectionDate, formatLocalDate } from "../lib/dates";
 import { shortKey, useActiveIdentity } from "../lib/identities";
-import { downloadIdentityBackup } from "../lib/identityBackup";
+import { openBackup, readBackup } from "../lib/identityBackup";
 import { usePublishedSlates } from "../lib/published";
 import { contactToQrText } from "../lib/qr";
 import { track } from "../lib/usage";
 import { CreateIdentity } from "./CreateIdentity";
+import { IdentityBackupForm } from "./IdentityBackupForm";
 import { QrDialog } from "./Qr";
 import { ShareSlate } from "./ShareSlate";
+import { FileDrop } from "./ui/FileDrop";
 import { Radio, RadioGroup } from "./ui/Radio";
-import { TextArea } from "./ui/TextField";
+import { TextArea, TextField } from "./ui/TextField";
 
 export function IdentityPanel() {
   const { all: myIdentities, activeKey, setActiveKey } = useActiveIdentity();
@@ -19,8 +21,15 @@ export function IdentityPanel() {
   // The create-and-back-up steps stay open from "New identity" until Done,
   // and whenever there's no identity yet.
   const [creating, setCreating] = useState(false);
+  // The identity whose backup form is open, by public key.
+  const [exporting, setExporting] = useState<string | null>(null);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
+  // An encrypted backup waiting on its passphrase.
+  const [locked, setLocked] = useState<EncryptedIdentityBackup | null>(null);
+  const [passphrase, setPassphrase] = useState("");
+  const [opening, setOpening] = useState(false);
+  const [imported, setImported] = useState<string | null>(null);
 
   const [qrShare, setQrShare] = useState<{ text: string; label: string } | null>(null);
 
@@ -34,17 +43,41 @@ export function IdentityPanel() {
   const effectiveActive =
     activeKey || (myIdentities.length === 1 ? (myIdentities[0]?.publicKey ?? "") : "");
 
-  function importIdentity() {
+  function restore(identity: StoredIdentity) {
+    addIdentity(identity);
+    track({ name: "identity.import" });
+    setImportText("");
+    setImportError(null);
+    setLocked(null);
+    setPassphrase("");
+    setImported(identity.name ?? shortKey(identity.publicKey));
+    if (!activeKey) setActiveKey(identity.publicKey);
+  }
+
+  function readImport(text: string) {
+    setImported(null);
     try {
-      const parsed = JSON.parse(importText) as StoredIdentity;
-      if (!parsed.secretKey || !parsed.publicKey) throw new Error("missing publicKey/secretKey");
-      addIdentity(parsed);
-      track({ name: "identity.import" });
-      setImportText("");
-      setImportError(null);
-      if (!activeKey) setActiveKey(parsed.publicKey);
+      const read = readBackup(text.trim());
+      if (read.kind === "plain") restore(read.identity);
+      else {
+        setLocked(read.backup);
+        setImportError(null);
+      }
     } catch (err) {
-      setImportError(err instanceof Error ? err.message : "invalid identity JSON");
+      setLocked(null);
+      setImportError(err instanceof Error ? err.message : "not an identity backup");
+    }
+  }
+
+  async function unlock() {
+    if (!locked) return;
+    setOpening(true);
+    try {
+      restore(await openBackup(locked, passphrase));
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : "couldn't open the backup");
+    } finally {
+      setOpening(false);
     }
   }
 
@@ -58,8 +91,8 @@ export function IdentityPanel() {
       <h2>Identities</h2>
       <p className="hint">
         Your Ed25519 key pair is your identity. Each key's secret half lives only in this browser's
-        localStorage — anyone with access to this browser can sign as you. Export backups and store
-        them somewhere safe.
+        localStorage — anyone with access to this browser can sign as you. Back each one up, with a
+        passphrase, and keep the file somewhere safe.
       </p>
 
       <div className="card-columns">
@@ -89,13 +122,20 @@ export function IdentityPanel() {
                     <button type="button" onClick={() => shareIdentity(identity)}>
                       Share QR
                     </button>
-                    <button type="button" onClick={() => downloadIdentityBackup(identity)}>
-                      Export
+                    <button
+                      type="button"
+                      aria-expanded={exporting === identity.publicKey}
+                      onClick={() =>
+                        setExporting(exporting === identity.publicKey ? null : identity.publicKey)
+                      }
+                    >
+                      Back up
                     </button>
                     <button type="button" className="danger" onClick={() => forget(identity)}>
                       Forget
                     </button>
                   </div>
+                  {exporting === identity.publicKey && <IdentityBackupForm identity={identity} />}
                 </div>
               ))}
             </RadioGroup>
@@ -116,18 +156,66 @@ export function IdentityPanel() {
             </div>
           )}
           <details>
-            <summary>Import an existing identity (backup JSON)</summary>
+            <summary>Import an identity from a backup</summary>
+            <p className="hint">
+              Open the backup file, or paste what's in it. One made with a passphrase asks for it.
+            </p>
+            <FileDrop
+              accept={[".json", "application/json"]}
+              onFile={(file) => void file.text().then(readImport)}
+            />
             <TextArea
               monospace
               rows={4}
               aria-label="Identity backup JSON"
-              placeholder="paste identity JSON (contains secret key)"
+              placeholder="or paste the backup here"
               value={importText}
-              onChange={setImportText}
+              onChange={(text) => {
+                setImportText(text);
+                setLocked(null);
+              }}
             />
-            <button type="button" onClick={importIdentity} disabled={!importText.trim()}>
+            <button
+              type="button"
+              onClick={() => readImport(importText)}
+              disabled={!importText.trim()}
+            >
               Import
             </button>
+            {locked && (
+              <div className="identity-unlock">
+                <p>
+                  Encrypted backup of <strong>{locked.name ?? "an identity"}</strong>{" "}
+                  <code className="key">{locked.publicKey}</code>
+                </p>
+                <div className="row">
+                  <TextField
+                    className="grow"
+                    type="password"
+                    autoComplete="off"
+                    label="Its passphrase"
+                    value={passphrase}
+                    onChange={setPassphrase}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && passphrase) void unlock();
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={!passphrase || opening}
+                    onClick={() => void unlock()}
+                  >
+                    {opening ? "Opening…" : "Unlock and import"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {imported && (
+              <p className="hint" role="status">
+                Imported {imported}.
+              </p>
+            )}
             {importError && <p className="error">{importError}</p>}
           </details>
         </div>

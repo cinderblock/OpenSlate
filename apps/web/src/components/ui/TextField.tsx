@@ -68,7 +68,9 @@ function fieldClass(props: FieldProps, kind: string) {
 }
 
 export interface TextFieldProps extends FieldProps {
-  type?: "text" | "url" | "email";
+  type?: "text" | "url" | "email" | "password";
+  /** The browser's autofill hint, e.g. "new-password" for a passphrase being chosen. */
+  autoComplete?: string;
   /** Inside the box, before the text: an icon or a fixed part of the value. */
   prefix?: ReactNode;
   /** Inside the box, after the text: a unit, a status mark, a small button. */
@@ -87,6 +89,7 @@ export function TextField(props: TextFieldProps) {
       onBlur={props.onBlur}
       onKeyDown={props.onKeyDown}
       type={props.type}
+      autoComplete={props.autoComplete}
       inputMode={props.inputMode}
       isDisabled={props.isDisabled}
       isReadOnly={props.isReadOnly}

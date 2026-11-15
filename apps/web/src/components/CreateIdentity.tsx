@@ -2,9 +2,9 @@ import { createIdentity, serializeIdentity } from "@openslate/core";
 import { useState } from "react";
 import { addIdentity } from "../lib/collections";
 import { useActiveIdentity } from "../lib/identities";
-import { downloadIdentityBackup } from "../lib/identityBackup";
 import { IS_DESKTOP_APP, THIS_DEVICE } from "../lib/platform";
 import { track } from "../lib/usage";
+import { IdentityBackupForm } from "./IdentityBackupForm";
 import { Radio, RadioGroup } from "./ui/Radio";
 import { TextField } from "./ui/TextField";
 
@@ -51,21 +51,12 @@ export function CreateIdentity({
         <p>
           Created <strong>{created.name ?? "your identity"}</strong>. Download a backup now: if{" "}
           {IS_DESKTOP_APP ? "the app's" : "this browser's"} data is cleared, the backup is the only
-          way to keep signing as {created.name ?? "you"}. Anyone with the file can sign as you, so
-          keep it private.
+          way to keep signing as {created.name ?? "you"}. It's also how another officer or device
+          signs as {created.name ?? "you"} too: they restore it under Identities.
         </p>
         <code className="key">{created.publicKey}</code>
+        <IdentityBackupForm identity={created} onDownloaded={() => setBackedUp(true)} />
         <div className="row">
-          <button
-            type="button"
-            className={backedUp ? "" : "primary"}
-            onClick={() => {
-              downloadIdentityBackup(created);
-              setBackedUp(true);
-            }}
-          >
-            {backedUp ? "Downloaded ✓" : "Download backup"}
-          </button>
           <button type="button" className={backedUp ? "primary" : "hollow"} onClick={onDone}>
             {doneLabel}
           </button>

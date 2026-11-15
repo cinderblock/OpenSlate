@@ -12,6 +12,7 @@ export * from "./envelope";
 export * from "./forecasts";
 export * from "./guide";
 export * from "./identity";
+export * from "./identityBackup";
 export * from "./lean";
 export * from "./liveRecord";
 export { type BallotMatch, matchBallotName, samePerson, variants } from "./names";

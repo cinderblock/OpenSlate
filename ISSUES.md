@@ -276,3 +276,15 @@ descriptions ("Approved by a 75% vote") are lost.
 Why it matters: the CLI path for an org taking over its report loses its own words, like
 Compose did. `copiedLabels` / `copiedPositions` in `apps/web/src/lib/adoptionDraft.ts` show the
 fix.
+
+## The CLI can't read a passphrase-encrypted identity backup
+
+Seen 2026-11-14. The web app now saves identity backups encrypted by default
+(`encryptIdentityBackup` in `packages/core/src/identityBackup.ts`: `openslate: "identity-backup"`,
+PBKDF2 + AES-GCM). `packages/cli/src/index.ts` reads a key file as a plain `StoredIdentity`
+(`pubkey`, `sign`, and two more places), so `openslate sign --key <encrypted backup>` fails
+with a key-decoding error. Needs a passphrase source (prompt on a TTY, or an env var for CI)
+and `decryptIdentityBackup`.
+
+Why it matters: an org officer who backed up from the web app can't sign the same key with the
+CLI without re-exporting it unencrypted.

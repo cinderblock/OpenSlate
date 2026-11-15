@@ -175,7 +175,9 @@ for it. Its two sides:
   doesn't certify it.
 - **Publish** (a quiet *Publish* link in the header, the footer and Settings):
   create a signing identity, individual or organization (Compose and
-  Identities both walk you through it and its backup), sign your My-ballot
+  Identities both walk you through it and its backup, encrypted with a
+  passphrase unless you choose otherwise, so a second officer can restore the
+  same key without anyone emailing a raw secret), sign your My-ballot
   picks (plus any other race or issue, on your ballot or not) as a slate, see
   the slates you've signed, and verify or inspect any block. *My labels* lets
   you publish in your own words: define terms like "Endorsed" or

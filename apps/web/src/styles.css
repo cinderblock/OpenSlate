@@ -4943,3 +4943,16 @@ button.tag.active {
 .position-list li:has(> .share-slate) {
   flex-wrap: wrap;
 }
+
+/* Backing up an identity (IdentityBackupForm), and unlocking an encrypted
+   backup on import. In an identity's row it takes the row's full width. */
+.identity-backup {
+  flex-basis: 100%;
+  margin: 0.5rem 0;
+}
+.identity-unlock {
+  margin-top: 0.75rem;
+}
+.identity-unlock .row {
+  align-items: flex-end;
+}
