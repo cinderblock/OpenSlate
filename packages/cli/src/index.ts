@@ -6,6 +6,8 @@ import {
   type Adoption,
   ballotListing,
   buildSlate,
+  type CatalogIndexEntry,
+  catalogEntry,
   createIdentity,
   decodeToken,
   deserializeIdentity,
@@ -20,8 +22,6 @@ import {
   isStatewideGuide,
   type ListedRace,
   parseSlate,
-  racesByJurisdiction,
-  regionsOf,
   resolveAdoptions,
   resolveChoice,
   type SignInput,
@@ -287,32 +287,6 @@ async function cmdSign(rest: string[]): Promise<void> {
   }
 }
 
-interface IndexEntry {
-  slug: string;
-  election: string;
-  path: string;
-  issuer: { key: string; name?: string; kind?: string };
-  attribution?: SlatePayload["attribution"];
-  positions: number;
-  /** Links attached to ballot items (SPEC §3.15), when there are any. */
-  articles?: number;
-  /** The slate's `context.jurisdiction`: where it publishes for. */
-  scope?: string;
-  /**
-   * Races per jurisdiction, positions and articles alike (core's `racesByJurisdiction`), so an app
-   * can match the slate to a voter's area without downloading it.
-   */
-  jurisdictions: Record<string, number>;
-  /**
-   * Each region the slate's contests are filed under, with where they're voted (core's
-   * `regionsOf`), so an app can tell whether an outlet based in a region is local to a voter.
-   */
-  regions?: Record<string, string[]>;
-  /** Adoptions by reference (SPEC §3.10): which entities' positions this slate takes on. */
-  adopts?: { issuer: string; of?: string; election?: string; uri?: string; subjects?: number }[];
-  issued_at: string;
-}
-
 function listSubdirs(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => {
@@ -372,7 +346,7 @@ async function cmdSignBatch(
     }
   }
 
-  const entries: IndexEntry[] = [];
+  const entries: CatalogIndexEntry[] = [];
   for (const slug of listSubdirs(orgsDir)) {
     for (const election of listSubdirs(join(orgsDir, slug))) {
       const bundleDir = join(orgsDir, slug, election);
@@ -381,35 +355,9 @@ async function cmdSignBatch(
       try {
         const token = readFileSync(slatePath, "utf8").trim();
         const { payload } = parseSlate(token);
-        const regions = regionsOf(payload);
-        entries.push({
-          slug,
-          election,
-          path: `orgs/${slug}/${election}/signed.slate`,
-          issuer: {
-            key: payload.issuer.key,
-            ...(payload.issuer.name ? { name: payload.issuer.name } : {}),
-            ...(payload.issuer.kind ? { kind: payload.issuer.kind } : {}),
-          },
-          ...(payload.attribution ? { attribution: payload.attribution } : {}),
-          positions: payload.positions.length,
-          ...(payload.articles?.length ? { articles: payload.articles.length } : {}),
-          ...(payload.context?.jurisdiction ? { scope: payload.context.jurisdiction } : {}),
-          jurisdictions: racesByJurisdiction(payload),
-          ...(Object.keys(regions).length ? { regions } : {}),
-          ...(payload.adopts?.length
-            ? {
-                adopts: payload.adopts.map((a) => ({
-                  issuer: a.issuer,
-                  ...(a.of ? { of: a.of } : {}),
-                  ...(a.election ? { election: a.election } : {}),
-                  ...(a.uri ? { uri: a.uri } : {}),
-                  ...(a.subjects ? { subjects: a.subjects.length } : {}),
-                })),
-              }
-            : {}),
-          issued_at: payload.issued_at,
-        });
+        entries.push(
+          catalogEntry(payload, { slug, election, path: `orgs/${slug}/${election}/signed.slate` }),
+        );
       } catch (err) {
         console.error(
           `WARN   could not parse ${slug}/${election}/signed.slate: ${err instanceof Error ? err.message : String(err)}`,

@@ -56,6 +56,91 @@ export function regionsOf(payload: SlatePayload): Record<string, string[]> {
   );
 }
 
+// ---- Entries ----------------------------------------------------------------
+
+/**
+ * One slate as a catalog's `index.json` lists it: enough to show it, match it
+ * to a voter's area and decide whether to fetch it, without fetching it.
+ */
+export interface CatalogIndexEntry {
+  /** The directory name the catalog files the entity under. */
+  slug: string;
+  election: string;
+  /** The signed slate's path, relative to the catalog. */
+  path: string;
+  issuer: { key: string; name?: string; kind?: string };
+  /** Present on a secondhand report (SPEC §3.9). */
+  attribution?: SlatePayload["attribution"];
+  positions: number;
+  /** Links attached to ballot items (SPEC §3.15), when there are any. */
+  articles?: number;
+  /** The slate's `context.jurisdiction`: where it publishes for. */
+  scope?: string;
+  /**
+   * Races per jurisdiction, positions and articles alike (`racesByJurisdiction`), so an app
+   * can match the slate to a voter's area without downloading it.
+   */
+  jurisdictions: Record<string, number>;
+  /**
+   * Each region the slate's contests are filed under, with where they're voted
+   * (`regionsOf`), so an app can tell whether an outlet based in a region is local to a voter.
+   */
+  regions?: Record<string, string[]>;
+  /** Adoptions by reference (SPEC §3.10): which entities' positions this slate takes on. */
+  adopts?: { issuer: string; of?: string; election?: string; uri?: string; subjects?: number }[];
+  issued_at: string;
+  /**
+   * On an entity's own (firsthand) slate: the entity as the catalog's
+   * secondhand reports name it (their `attribution.of`). The catalog checked
+   * that the slate's key is the entity's, so an app can treat the slate and
+   * those reports as one source, and let the slate speak for the entity
+   * wherever both cover a subject (SPEC §7.1).
+   */
+  reported_as?: { name: string; uri?: string; kind?: string };
+  /**
+   * On a secondhand report: the path of the reported entity's own slate for
+   * the same election, which supersedes it on every subject both cover. The
+   * report stays published (other slates may adopt it, SPEC §3.10).
+   */
+  superseded_by?: string;
+}
+
+/** A signed slate's catalog entry: what `openslate sign --batch` lists for it. */
+export function catalogEntry(
+  payload: SlatePayload,
+  where: { slug: string; election: string; path: string },
+): CatalogIndexEntry {
+  const regions = regionsOf(payload);
+  return {
+    slug: where.slug,
+    election: where.election,
+    path: where.path,
+    issuer: {
+      key: payload.issuer.key,
+      ...(payload.issuer.name ? { name: payload.issuer.name } : {}),
+      ...(payload.issuer.kind ? { kind: payload.issuer.kind } : {}),
+    },
+    ...(payload.attribution ? { attribution: payload.attribution } : {}),
+    positions: payload.positions.length,
+    ...(payload.articles?.length ? { articles: payload.articles.length } : {}),
+    ...(payload.context?.jurisdiction ? { scope: payload.context.jurisdiction } : {}),
+    jurisdictions: racesByJurisdiction(payload),
+    ...(Object.keys(regions).length ? { regions } : {}),
+    ...(payload.adopts?.length
+      ? {
+          adopts: payload.adopts.map((a) => ({
+            issuer: a.issuer,
+            ...(a.of ? { of: a.of } : {}),
+            ...(a.election ? { election: a.election } : {}),
+            ...(a.uri ? { uri: a.uri } : {}),
+            ...(a.subjects ? { subjects: a.subjects.length } : {}),
+          })),
+        }
+      : {}),
+    issued_at: payload.issued_at,
+  };
+}
+
 // ---- Shards -----------------------------------------------------------------
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   buildCatalogShards,
+  catalogEntry,
   entryRegions,
   racesByJurisdiction,
   regionOfJurisdiction,
@@ -266,5 +267,52 @@ describe("building a catalog's shards", () => {
       list: { version: 2, generated_at: "x", shards: [] },
       files: [],
     });
+  });
+});
+
+describe("catalogEntry", () => {
+  test("lists what an app needs without the slate", () => {
+    const p = {
+      ...payload(
+        [
+          {
+            subject: { title: "Mayor", jurisdiction: "us/ca/sf", election: E },
+            stance: "endorse",
+            choice: "A",
+          },
+        ],
+        { election: E, jurisdiction: "us/ca/sf" },
+      ),
+      issuer: { key: "ed25519:org", name: "Org", kind: "organization" },
+    } as SlatePayload;
+    const where = { slug: "org", election: E, path: `orgs/org/${E}/firsthand.slate` };
+    expect(catalogEntry(p, where)).toEqual({
+      ...where,
+      issuer: { key: "ed25519:org", name: "Org", kind: "organization" },
+      positions: 1,
+      scope: "us/ca/sf",
+      jurisdictions: { "us/ca/sf": 1 },
+      issued_at: "2026-10-24T00:00:00Z",
+    });
+  });
+
+  test("keeps a report's attribution and counts adopted subjects", () => {
+    const p = {
+      ...payload([]),
+      attribution: { of: { name: "Org" }, mode: "scraped", retrieved_at: "2026-10-01T00:00:00Z" },
+      adopts: [
+        {
+          issuer: "ed25519:other",
+          of: "Other",
+          uri: "https://x/other.slate",
+          subjects: [{ title: "Mayor" }, { title: "Prop A" }],
+        },
+      ],
+    } as SlatePayload;
+    const entry = catalogEntry(p, { slug: "org", election: E, path: "p" });
+    expect(entry.attribution?.of.name).toBe("Org");
+    expect(entry.adopts).toEqual([
+      { issuer: "ed25519:other", of: "Other", uri: "https://x/other.slate", subjects: 2 },
+    ]);
   });
 });
