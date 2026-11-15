@@ -256,27 +256,6 @@ to submit one. A chapter-signed slate reaches voters only if each voter pastes i
 Why it matters: the org gets nothing visible for signing its own slate, so there's no reason
 to sign. This blocks the first org that signs for itself.
 
-## Copying another slate in Compose drops its labels and context (in progress — publish-flow-gaps thread, `plans/publish-flow-gaps.md`)
-
-Found 2026-11-14 in the same run-through. Copying the 158-position Silicon Valley DSA report
-("From another slate" → Copy) and signing kept every stance, choice, statement and source, but
-lost all 158 `label`s, the 8 label definitions ("Endorsed", "Recommended", …), and
-`context.jurisdiction` / `context.title`. `copiedPositions` in
-`apps/web/src/lib/adoptionDraft.ts` strips `label`.
-
-Why it matters: an org taking over a report of its own guide loses its own words for its picks,
-and has to re-create every label and re-apply it pick by pick.
-
-## The Identities page only makes unnamed individual keys, with no backup prompt (in progress — publish-flow-gaps thread, `plans/publish-flow-gaps.md`)
-
-Found 2026-11-14. Publish → Identities → "+ Generate new identity" (`generate()` in
-`apps/web/src/components/IdentityPanel.tsx`) hardcodes `kind: "individual"`, takes the name
-from a separate optional box, and skips the "Back up your identity" step that Compose's
-`CreateIdentity` shows. An org officer who starts on Identities gets an "(unnamed)" individual
-key and no prompt to save it.
-
-Why it matters: the page named for keys is the wrong place to make an org's key.
-
 ## Domain attestation (`/.well-known/openslate.json`) isn't checked, and identities can't carry a `uri`
 
 Found 2026-11-14. SPEC §7 describes an org proving its key with
@@ -297,3 +276,16 @@ pass between officers is also a plain JSON file holding the secret key.
 
 Why it matters: an org has no practical way to hand its slate to voters, and sharing a key means
 emailing an unencrypted private key.
+
+## `openslate adopt --mode copy` leaves the copied labels undefined
+
+Seen 2026-11-14 while fixing the same gap in Compose (`8e72e20`). `adopt --mode copy --into
+<file>` in `packages/cli/src/index.ts` appends the positions with their `label`s, but not the
+adopted slate's `labels` definitions, and drops the `context` jurisdiction/election that
+subjects without their own may rely on. If the input file already has a `labels` list, the
+result fails validation (SPEC §3.17: every label must be defined); if it doesn't, the group's
+descriptions ("Approved by a 75% vote") are lost.
+
+Why it matters: the CLI path for an org taking over its report loses its own words, like
+Compose did. `copiedLabels` / `copiedPositions` in `apps/web/src/lib/adoptionDraft.ts` show the
+fix.

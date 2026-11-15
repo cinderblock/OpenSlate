@@ -76,8 +76,12 @@ Background: the "Signing run-through" section of `C:\Users\camer\Desktop\plans\o
 ## Progress log
 
 - [x] Plan written, three issues claimed in `ISSUES.md`
-- [ ] 1. Copy keeps labels, label definitions, context (+ tests)
-- [ ] 3. Identities page uses `CreateIdentity`
+- [x] 1. Copy keeps labels, label definitions, context (+ tests): `8e72e20`. Verified headless
+  on a local dev build: 158/158 labels, 8/8 definitions with descriptions, context title and
+  area, signature valid (`rt/copy.mjs` + `compare.ts`).
+- [x] 3. Identities page uses `CreateIdentity`: `9a995f9`. Verified headless
+  (`rt/identities.mjs`): named organization key, backup download, Done, "+ New identity" with
+  Cancel.
 - [ ] 2. Download, share sheet, packed link, hosted-file link, QR fallback (+ tests)
 - [ ] Headless run-through against a local build
 - [ ] README / SPEC touch-ups, issues closed
@@ -93,6 +97,13 @@ Background: the "Signing run-through" section of `C:\Users\camer\Desktop\plans\o
   county), so the context jurisdiction is the org's home area, not a bound on its positions.
 - Its 8 labels map one-to-one onto stances in practice (e.g. all 119 "Recommended" are
   `lean_for`).
+
+- `openslate adopt --mode copy --into` (CLI) keeps labels but doesn't carry the source's
+  `labels` definitions or context. Not fixed here: another thread has uncommitted edits in
+  `packages/cli/src/index.ts`. Logged in `ISSUES.md`.
+- Headless scripts for this thread live in this session's scratchpad `rt/`
+  (`C:\Users\camer\AppData\Local\Temp\claude\6c5ca3f7572ec4e4\348bff96-bbc5-4b7f-8785-fcd864f2af35\scratchpad\rt\`).
+  The `BASE` env var picks the site (default: a local `vite --port 5391`).
 
 ## Open questions for the user
 
