@@ -242,3 +242,56 @@ California behind it"). Biome reports `noExplicitAny` at 19:72 and a run of `noN
 from line 26 on. Reproduce: `bun run lint` at the repo root.
 
 Why it matters: a whole-repo lint run fails, so it can hide new lint failures in other files.
+
+## An organization can't get its own signed slate into the public catalog
+
+Found 2026-11-14 in a run-through of a chapter signing its own slate. The catalog
+(`openslate-public-endorsements`) holds researcher-signed bundles only (`orgs/<slug>/<election>/`),
+and its Sources panel says every entry is "not a slate the organization signed itself". Its
+README says a firsthand slate should supersede the secondhand one, but there's no way for an org
+to submit one. A chapter-signed slate reaches voters only if each voter pastes it in.
+
+Why it matters: the org gets nothing visible for signing its own slate, so there's no reason
+to sign. This blocks the first org that signs for itself.
+
+## Copying another slate in Compose drops its labels and context
+
+Found 2026-11-14 in the same run-through. Copying the 158-position Silicon Valley DSA report
+("From another slate" → Copy) and signing kept every stance, choice, statement and source, but
+lost all 158 `label`s, the 8 label definitions ("Endorsed", "Recommended", …), and
+`context.jurisdiction` / `context.title`. `copiedPositions` in
+`apps/web/src/lib/adoptionDraft.ts` strips `label`.
+
+Why it matters: an org taking over a report of its own guide loses its own words for its picks,
+and has to re-create every label and re-apply it pick by pick.
+
+## The Identities page only makes unnamed individual keys, with no backup prompt
+
+Found 2026-11-14. Publish → Identities → "+ Generate new identity" (`generate()` in
+`apps/web/src/components/IdentityPanel.tsx`) hardcodes `kind: "individual"`, takes the name
+from a separate optional box, and skips the "Back up your identity" step that Compose's
+`CreateIdentity` shows. An org officer who starts on Identities gets an "(unnamed)" individual
+key and no prompt to save it.
+
+Why it matters: the page named for keys is the wrong place to make an org's key.
+
+## Domain attestation (`/.well-known/openslate.json`) isn't checked, and identities can't carry a `uri`
+
+Found 2026-11-14. SPEC §7 describes an org proving its key with
+`https://<domain>/.well-known/openslate.json`, but nothing in `apps/web/src` or
+`packages/core/src` fetches or checks it. `CreateIdentity` has no field for `uri`, though
+`identityToIssuer` passes one through.
+
+Why it matters: a voter can't tell a chapter's real key from someone else claiming its name.
+"Signed by them" proves only the key, not who holds it.
+
+## A full slate can only be shared as a 174 KB block of text
+
+Found 2026-11-14. After signing 158 positions, Compose offers Copy and Show QR on a
+174,014-character token. No QR can hold that, and there's no download or link. "Load from URL"
+on Sources needs the host to allow cross-origin reads: the Silicon Valley DSA site (WordPress
+behind Cloudflare) sends no `Access-Control-Allow-Origin`. The identity backup an org has to
+pass between officers is also a plain JSON file holding the secret key.
+
+Why it matters: an org has no practical way to hand its slate to voters, and sharing a key means
+emailing an unencrypted private key.
