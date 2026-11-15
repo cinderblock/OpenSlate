@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, FileTrigger } from "react-aria-components";
-import { scanImageFile, toQrSvg } from "../lib/qr";
+import { QrTooBigError, scanImageFile, toQrSvg } from "../lib/qr";
+import { formatSize, QR_MAX_BYTES } from "../lib/slateShare";
 import { TokenBox } from "./ui/Token";
 
 /**
@@ -18,12 +19,25 @@ export function QrDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [svg, setSvg] = useState("");
+  const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void toQrSvg(text).then((s) => {
-      if (!cancelled) setSvg(s);
-    });
+    setSvg("");
+    setFailed(null);
+    toQrSvg(text).then(
+      (s) => {
+        if (!cancelled) setSvg(s);
+      },
+      (err: unknown) => {
+        if (cancelled) return;
+        setFailed(
+          err instanceof QrTooBigError
+            ? `This is ${formatSize(err.bytes)}, and a QR code holds at most ${formatSize(QR_MAX_BYTES)}. Share it as a file or a link instead.`
+            : "Couldn't draw a QR code for this. Share it as a file or a link instead.",
+        );
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -44,7 +58,9 @@ export function QrDialog({
     <dialog ref={ref} className="qr-dialog">
       <div className="qr-dialog-inner">
         {label && <h3>{label}</h3>}
+        {failed && <p className="error">{failed}</p>}
         <div
+          hidden={Boolean(failed)}
           className="qr-canvas"
           // qrcode generates trusted SVG output we just rendered above.
           // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is generated locally by qrcode lib

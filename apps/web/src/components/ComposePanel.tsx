@@ -1,8 +1,10 @@
 import {
   buildSlate,
+  decodeToken,
   deserializeIdentity,
   identityToIssuer,
   type Position,
+  type SlatePayload,
   type Stance,
   type Subject,
   signSlate,
@@ -34,8 +36,8 @@ import { electionOptions } from "./electionOptions";
 import { RawInspector } from "./ImportVerifyPanel";
 import { MyLabelsCard } from "./MyLabelsCard";
 import { matchCount, PageSearch } from "./PageSearch";
-import { QrDialog } from "./Qr";
 import { RaceLink } from "./RaceLink";
+import { ShareSlate } from "./ShareSlate";
 import { SigningAs } from "./SigningAs";
 import { SubjectPicker } from "./SubjectPicker";
 import { STANCE_LABEL, STANCE_OPTIONS } from "./stanceOptions";
@@ -162,7 +164,10 @@ export function ComposePanel() {
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [showQr, setShowQr] = useState(false);
+  const signedPayload = useMemo(
+    () => (token ? decodeToken<SlatePayload>(token).payload : undefined),
+    [token],
+  );
 
   const positions = useMemo<Position[]>(() => {
     const fromPicks = picks
@@ -486,12 +491,10 @@ export function ComposePanel() {
               <p className="hint">
                 Kept in this browser (Identities → My slates); My ballot shows it on each race.
               </p>
+              {signedPayload && <ShareSlate token={token} payload={signedPayload} />}
               <div className="row">
                 <button type="button" onClick={copyToken}>
-                  {copied ? "Copied!" : "Copy"}
-                </button>
-                <button type="button" onClick={() => setShowQr(true)}>
-                  Show QR
+                  {copied ? "Copied!" : "Copy block"}
                 </button>
               </div>
               <RawInspector token={token} />
@@ -499,10 +502,6 @@ export function ComposePanel() {
           )}
         </div>
       </div>
-
-      {showQr && token && (
-        <QrDialog text={token} label="Share this slate" onClose={() => setShowQr(false)} />
-      )}
     </section>
   );
 }

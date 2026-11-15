@@ -174,13 +174,19 @@ for it. Its two sides:
   name not printed on the ballot, signed as one, and flagged when the list
   doesn't certify it.
 - **Publish** (a quiet *Publish* link in the header, the footer and Settings):
-  create a signing identity (Compose walks you through your first one and its
-  backup), sign your My-ballot picks (plus any other race or issue, on your
-  ballot or not) as a slate, see the slates you've signed, and verify or
-  inspect any block. *My labels* lets you publish in your own words: define
-  terms like "Endorsed" or "Recommended" (with what each means, and a stance
-  picks take by default), give any pick one, and the slate carries them so
-  readers see your words, not "leans for".
+  create a signing identity, individual or organization (Compose and
+  Identities both walk you through it and its backup), sign your My-ballot
+  picks (plus any other race or issue, on your ballot or not) as a slate, see
+  the slates you've signed, and verify or inspect any block. *My labels* lets
+  you publish in your own words: define terms like "Endorsed" or
+  "Recommended" (with what each means, and a stance picks take by default),
+  give any pick one, and the slate carries them so readers see your words, not
+  "leans for". A signed slate goes out with no server of ours in between: as a
+  `.slate` file, through the phone's share menu, as a link that carries the
+  whole slate in its `#` fragment (a QR code too, when it's small enough), or
+  as a short link to the file posted on your own site (one that lets other
+  sites read it, like GitHub Pages). Opening any of these lands on Sources
+  with the slate verified and ready to add.
 
 A first visit goes straight into setup, right on My ballot, with nothing to
 choose first: *Where do you vote?* (the next election is picked already), then
@@ -503,6 +509,8 @@ in the adopted slate, unfollowed, when it's in the catalog. It never fetches a
 URL just because a slate names one; an adoption it can't load shows as "not
 loaded" on Sources, and nothing is made up. Publishers choose how in Compose or
 with `openslate adopt`: a reference, a reference with a signed snapshot, or a copy.
+A copy in Compose keeps the other slate's words: its labels (whose definitions
+join *My labels*), statements and sources, and offers its title and area.
 
 A **voter guide** carries an election authority's official material (candidate
 statements and photos, a measure's summary, analysis, arguments and full text)

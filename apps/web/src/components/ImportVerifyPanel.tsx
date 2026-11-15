@@ -1,10 +1,11 @@
 import { decodeToken, type VerifyResult, verifySlate } from "@openslate/core";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { slatesCollection, upsertKnownIdentity } from "../lib/collections";
 import { parseScanned } from "../lib/qr";
 import { slateFromUrlOptions } from "../lib/query";
+import { type SlateLink, unpackSlate } from "../lib/slateShare";
 import { type SlateImportSource, track } from "../lib/usage";
 import { FriendsGuideCard } from "./FriendsGuideCard";
 import { ScanQrButton } from "./Qr";
@@ -17,7 +18,14 @@ import { TokenField } from "./ui/Token";
  * Publish → Verify; `embedded` under Sources → Add endorsements, where saving it
  * makes its source show on My ballot.
  */
-export function ImportVerifyPanel({ embedded = false }: { embedded?: boolean }) {
+export function ImportVerifyPanel({
+  embedded = false,
+  incoming,
+}: {
+  embedded?: boolean;
+  /** A slate link someone opened (Sources' `?slate=` / `?from=`), to load on arrival. */
+  incoming?: SlateLink;
+}) {
   const { data: slates } = useLiveQuery((q) => q.from({ slate: slatesCollection }));
   const queryClient = useQueryClient();
   const [input, setInput] = useState("");
@@ -26,26 +34,61 @@ export function ImportVerifyPanel({ embedded = false }: { embedded?: boolean }) 
   const [saved, setSaved] = useState<string | null>(null);
   // Where the current block came from, for the anonymous import count.
   const [source, setSource] = useState<SlateImportSource>("paste");
+  // A hosted file the browser wasn't allowed to read: offered to download instead.
+  const [unreadable, setUnreadable] = useState<string | null>(null);
 
   function verify(token: string) {
     setSaved(null);
     setResult(verifySlate(token));
   }
 
-  async function loadFromUrl() {
+  function fail(message: string) {
+    setSaved(null);
+    setResult({ valid: false, errors: [message], warnings: [] });
+  }
+
+  async function loadUrl(address: string, from: SlateImportSource) {
+    setUnreadable(null);
     try {
-      const text = await queryClient.fetchQuery(slateFromUrlOptions(url));
+      const text = await queryClient.fetchQuery(slateFromUrlOptions(address));
       setInput(text);
-      setSource("url");
+      setSource(from);
       verify(text);
     } catch (err) {
-      setResult({
-        valid: false,
-        errors: [err instanceof Error ? err.message : String(err)],
-        warnings: [],
-      });
+      // A browser hides why a cross-site read failed; a host that doesn't
+      // allow it (most websites) looks the same as one that's down.
+      if (err instanceof TypeError) {
+        setUnreadable(address);
+        fail(
+          "Couldn't read the slate from that address. The site may not let other sites read its files, or it may be down.",
+        );
+      } else fail(err instanceof Error ? err.message : String(err));
     }
   }
+
+  async function openLink(link: SlateLink, from: SlateImportSource) {
+    if (link.kind === "hosted") {
+      setUrl(link.url);
+      await loadUrl(link.url, from);
+      return;
+    }
+    try {
+      const token = await unpackSlate(link.packed);
+      setInput(token);
+      setSource(from);
+      verify(token);
+    } catch (err) {
+      fail(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  // Once per link: Sources hands it over and drops it from the address.
+  const opened = useRef<SlateLink | undefined>(undefined);
+  useEffect(() => {
+    if (!incoming || opened.current === incoming) return;
+    opened.current = incoming;
+    void openLink(incoming, "link");
+  });
 
   async function loadFromFile(file: File | undefined) {
     if (!file) return;
@@ -61,6 +104,8 @@ export function ImportVerifyPanel({ embedded = false }: { embedded?: boolean }) 
       setInput(parsed.token);
       setSource("qr");
       verify(parsed.token);
+    } else if (parsed.kind === "link") {
+      void openLink(parsed.link, "qr");
     } else if (parsed.kind === "contact") {
       setResult({
         valid: false,
@@ -140,11 +185,20 @@ export function ImportVerifyPanel({ embedded = false }: { embedded?: boolean }) 
             value={url}
             onChange={setUrl}
           />
-          <button type="button" onClick={loadFromUrl} disabled={!url.trim()}>
+          <button type="button" onClick={() => void loadUrl(url, "url")} disabled={!url.trim()}>
             Load from URL
           </button>
         </div>
         {saved && <p className="hint">{saved}</p>}
+        {unreadable && (
+          <p className="hint">
+            You can still get it:{" "}
+            <a href={unreadable} target="_blank" rel="noopener noreferrer" download>
+              download the file
+            </a>
+            , then open it here.
+          </p>
+        )}
       </div>
 
       {result && <VerifyResultView result={result} token={input.trim()} />}

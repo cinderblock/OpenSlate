@@ -783,10 +783,12 @@ a.button-link.primary {
   padding: 0.5rem;
   border-radius: 8px;
 }
+/* Room for a dense code (a slate link) to scan from a screen: small
+   modules on a 280px code don't read reliably. */
 .qr-canvas svg {
   width: 100%;
   height: auto;
-  max-width: 280px;
+  max-width: 440px;
 }
 .raw-decoded {
   max-height: 24rem;
@@ -4922,4 +4924,22 @@ button.tag.active {
   .card:has(.live-stale-note) :is(.live-candidates, .live-measure) {
     transition: none;
   }
+}
+
+/* Passing on a signed slate (ShareSlate): under Compose's result, and opened
+   from a row of My slates, where it takes the row's full width. */
+.share-slate {
+  flex-basis: 100%;
+  margin-top: 0.5rem;
+}
+.share-slate h4 {
+  margin: 0 0 0.4rem;
+}
+.share-slate .share-link {
+  display: block;
+  word-break: break-all;
+  margin: 0.4rem 0;
+}
+.position-list li:has(> .share-slate) {
+  flex-wrap: wrap;
 }

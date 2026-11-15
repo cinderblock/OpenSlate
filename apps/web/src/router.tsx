@@ -25,9 +25,26 @@ function validateBallotSearch(search: Record<string, unknown>): { q?: string; se
   return { ...validateQuerySearch(search), ...(search.setup === true ? { setup: true } : {}) };
 }
 
-/** Sources' `?add`, a link straight to its "Add endorsements" section, on top of `?q=`. */
-function validateSourcesSearch(search: Record<string, unknown>): { q?: string; add?: true } {
-  return { ...validateQuerySearch(search), ...(search.add === true ? { add: true } : {}) };
+/**
+ * Sources' `?add`, a link straight to its "Add endorsements" section, on top of
+ * `?q=`. And a shared slate to add there (lib/slateShare.ts): `?slate=`, the
+ * slate packed into the link, or `?from=`, the address of a posted file.
+ */
+function validateSourcesSearch(search: Record<string, unknown>): {
+  q?: string;
+  add?: true;
+  slate?: string;
+  from?: string;
+} {
+  const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : undefined);
+  const slate = text(search.slate);
+  const from = text(search.from);
+  return {
+    ...validateQuerySearch(search),
+    ...(search.add === true ? { add: true } : {}),
+    ...(slate ? { slate } : {}),
+    ...(from ? { from } : {}),
+  };
 }
 
 /**

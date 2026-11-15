@@ -55,7 +55,10 @@ export const ROUTE_TEMPLATES = [
   "/live",
 ] as const;
 
-export const SLATE_IMPORT_SOURCES = ["catalog", "url", "file", "qr", "paste"] as const;
+export const SLATE_IMPORT_SOURCES = ["catalog", "url", "file", "qr", "paste", "link"] as const;
+
+/** How a signed slate was passed on (`ShareSlate`). */
+export const SLATE_SHARE_WAYS = ["download", "share_sheet", "link", "hosted_link", "qr"] as const;
 
 /** The WebMCP tools a browser agent can call (`webmcp.ts`). */
 export const AGENT_TOOLS = [
@@ -86,6 +89,7 @@ export const USAGE_SCHEMA = {
   "ballot.quick_fill": { by: ["party", "source"] },
   "ballot.print": { scope: ["ballot", "marked"] },
   "slate.sign": {},
+  "slate.share": { by: SLATE_SHARE_WAYS },
   "setup.finish": {},
   // Which tool, and whether it did what was asked; never what it read or marked.
   "agent.tool": { tool: AGENT_TOOLS, outcome: ["ok", "refused"] },
@@ -108,7 +112,7 @@ export type UsageEvent = {
 export const USAGE_EVENT_DESCRIPTIONS: Record<EventName, string> = {
   "page.view": "Which screen was opened (e.g. “Results”), never what was on it",
   "slate.import":
-    "That a slate was imported, and whether from the catalog, a URL, a file, a QR code or pasted",
+    "That a slate was imported, and whether from the catalog, a URL, a file, a QR code, a shared link or pasted",
   "catalog.import_all": "That “Import all” was used on the catalog",
   "catalog.update": "That sources you imported were updated from the catalog",
   "identity.create": "That a new signing identity was created",
@@ -122,6 +126,8 @@ export const USAGE_EVENT_DESCRIPTIONS: Record<EventName, string> = {
   "ballot.print":
     "That My ballot was printed, and whether the whole ballot or only the races marked",
   "slate.sign": "That a slate was signed",
+  "slate.share":
+    "That a signed slate was passed on, and whether as a file, through the share menu, as a link, as a link to a posted file or as a QR code",
   "setup.finish": "That setup (where you vote, whose endorsements you trust) was finished",
   "agent.tool":
     "That an AI agent in your browser used one of My ballot's tools, which one (e.g. “mark choices”), and whether it worked; never what it read or marked",

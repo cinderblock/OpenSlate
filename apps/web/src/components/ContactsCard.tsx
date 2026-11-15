@@ -26,7 +26,7 @@ export function ContactsCard() {
         source: "manual",
       });
       setContactError(null);
-    } else if (parsed.kind === "slate") {
+    } else if (parsed.kind === "slate" || parsed.kind === "link") {
       setContactError("That QR code is a slate. Import it under “Add endorsements” above.");
     } else {
       setContactError("Couldn't recognise that QR code.");

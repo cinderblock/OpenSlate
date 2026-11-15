@@ -9,6 +9,7 @@ import { contactToQrText } from "../lib/qr";
 import { track } from "../lib/usage";
 import { CreateIdentity } from "./CreateIdentity";
 import { QrDialog } from "./Qr";
+import { ShareSlate } from "./ShareSlate";
 import { Radio, RadioGroup } from "./ui/Radio";
 import { TextArea } from "./ui/TextField";
 
@@ -145,6 +146,8 @@ export function IdentityPanel() {
 function MySlatesCard({ identities }: { identities: StoredIdentity[] }) {
   const { slates, isReady } = usePublishedSlates();
   const [copied, setCopied] = useState<string | null>(null);
+  // The slate whose share options are open, by token.
+  const [sharing, setSharing] = useState<string | null>(null);
   if (!isReady) return null;
 
   const nameOf = (key: string) =>
@@ -183,11 +186,21 @@ function MySlatesCard({ identities }: { identities: StoredIdentity[] }) {
                 </button>
                 <button
                   type="button"
+                  aria-expanded={sharing === slate.token}
+                  onClick={() => setSharing(sharing === slate.token ? null : slate.token)}
+                >
+                  Share
+                </button>
+                <button
+                  type="button"
                   className="link danger"
                   onClick={() => forgetPublished(slate.token)}
                 >
                   forget
                 </button>
+                {sharing === slate.token && (
+                  <ShareSlate token={slate.token} payload={slate.payload} />
+                )}
               </li>
             ))}
           </ul>

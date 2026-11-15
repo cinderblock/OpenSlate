@@ -24,6 +24,7 @@ import {
 } from "../lib/myVote";
 import { usePageSearch } from "../lib/pageSearch";
 import { matchesSearch, sourceSearchText } from "../lib/search";
+import type { SlateLink } from "../lib/slateShare";
 import {
   countOf,
   type Follows,
@@ -158,7 +159,10 @@ export function SourcesPanel() {
   // "Add endorsements" elsewhere (My ballot) links to `?add`: land on that
   // section, not the top of a long Following list. Then drop the flag, so
   // back and reload don't keep jumping.
-  const { add } = useSearch({ from: "/sources" });
+  const { add, slate, from } = useSearch({ from: "/sources" });
+  // A shared slate link (`?slate=` / `?from=`) opens the paste tab with it
+  // loaded, held here once it's dropped from the address.
+  const [incoming, setIncoming] = useState<SlateLink | undefined>(undefined);
   const navigate = useNavigate({ from: "/sources" });
   const addHeading = useRef<HTMLHeadingElement>(null);
   const showAdd = useCallback(() => {
@@ -178,6 +182,24 @@ export function SourcesPanel() {
       resetScroll: false,
     });
   }, [add, isReady, navigate, showAdd]);
+  useEffect(() => {
+    if (!(slate || from) || !isReady) return;
+    const link: SlateLink | undefined = slate
+      ? { kind: "packed", packed: slate }
+      : from && /^https?:\/\//i.test(from)
+        ? { kind: "hosted", url: from }
+        : undefined;
+    if (link) {
+      setIncoming(link);
+      setAddTab("paste");
+      showAdd();
+    }
+    void navigate({
+      search: ({ slate: _s, from: _f, ...rest }) => rest,
+      replace: true,
+      resetScroll: false,
+    });
+  }, [slate, from, isReady, navigate, showAdd]);
 
   return (
     <section className="panel">
@@ -323,7 +345,7 @@ export function SourcesPanel() {
               <CatalogBrowser />
             </div>
           ) : (
-            <ImportVerifyPanel embedded />
+            <ImportVerifyPanel embedded {...(incoming ? { incoming } : {})} />
           )}
         </div>
 
