@@ -1,6 +1,7 @@
-import type { Adoption, Position } from "@openslate/core";
+import type { Adoption, LabelDefinition, Position, SlatePayload } from "@openslate/core";
 import { catalogEntryUrl } from "./catalogImport";
 import { type DecodedSlate, electionOf } from "./collate";
+import type { MyLabel } from "./myLabels";
 import type { CatalogEntry } from "./query";
 import { isBallotSource, sourceIdOf } from "./sources";
 import { subjectKey } from "./subjects";
@@ -72,10 +73,66 @@ export function adoptionFor(
 }
 
 /**
- * The positions to add for a copy. They become the publisher's own lines:
- * their words stay, with where they came from, but a label is the other
- * slate's vocabulary and means nothing in yours.
+ * The positions to add for a copy. They become the publisher's own lines and
+ * keep the other slate's words: choice, statement, source and label (whose
+ * definitions `copiedLabels` carries into the publisher's labels). A subject
+ * that leaned on the other slate's `context` for its place or election gets
+ * them written in, since the copy no longer sits under that context.
  */
-export function copiedPositions(chosen: Position[]): Position[] {
-  return chosen.map(({ label: _label, ...position }) => position);
+export function copiedPositions(
+  chosen: Position[],
+  from: Pick<SlatePayload, "context">,
+): Position[] {
+  const jurisdiction = from.context?.jurisdiction;
+  const election = from.context?.election;
+  return chosen.map((position) => {
+    const subject = {
+      ...position.subject,
+      ...(jurisdiction && !position.subject.jurisdiction ? { jurisdiction } : {}),
+      ...(election && !position.subject.election ? { election } : {}),
+    };
+    return { ...position, subject };
+  });
+}
+
+/**
+ * What a copy brings to the publisher's labels (SPEC §3.17): the other slate's
+ * definitions of the labels the copied positions use, in its order, then any
+ * label it used without defining. A label the publisher already has keeps the
+ * publisher's description. A new one gets a default stance only when every
+ * copied position with it shares one: read from the positions, never the words.
+ */
+export function copiedLabels(
+  mine: readonly MyLabel[],
+  copied: readonly Position[],
+  from: Pick<SlatePayload, "labels">,
+): MyLabel[] {
+  const used = new Set(copied.flatMap((p) => (p.label ? [p.label] : [])));
+  const order: LabelDefinition[] = [
+    ...(from.labels ?? []).filter((l) => used.has(l.label)),
+    ...[...used]
+      .filter((label) => !from.labels?.some((l) => l.label === label))
+      .map((label) => ({ label })),
+  ];
+  const next: MyLabel[] = [...mine];
+  for (const { label, description } of order) {
+    if (next.some((l) => l.label === label)) continue;
+    const stances = new Set(copied.filter((p) => p.label === label).map((p) => p.stance));
+    const [stance] = stances.size === 1 ? [...stances] : [];
+    // As written, not trimmed: the copied positions name it exactly so.
+    next.push({ label, ...(description ? { description } : {}), ...(stance ? { stance } : {}) });
+  }
+  return next;
+}
+
+/**
+ * The slate-wide `context` a copy suggests: the other slate's title and area,
+ * for Compose to offer when the publisher hasn't set their own.
+ */
+export function copiedContext(from: Pick<SlatePayload, "context">): {
+  title?: string;
+  jurisdiction?: string;
+} {
+  const { title, jurisdiction } = from.context ?? {};
+  return { ...(title ? { title } : {}), ...(jurisdiction ? { jurisdiction } : {}) };
 }

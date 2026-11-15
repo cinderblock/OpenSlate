@@ -154,6 +154,10 @@ export function ComposePanel() {
   const [otherStatement, setOtherStatement] = useState("");
   const [pickerSeq, setPickerSeq] = useState(0);
   const [fromSlates, setFromSlates] = useState<ComposedAdoption[]>([]);
+  // The slate-wide context (SPEC §3.7) beyond its election: a title, and the
+  // area it speaks for. A copy offers the other slate's.
+  const [title, setTitle] = useState("");
+  const [area, setArea] = useState("");
 
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -255,9 +259,14 @@ export function ComposePanel() {
     try {
       const id = deserializeIdentity(identity);
       const labels = labelsFor(myLabels, positions);
+      const context = {
+        ...(election ? { election } : {}),
+        ...(area.trim() ? { jurisdiction: area.trim().toLowerCase() } : {}),
+        ...(title.trim() ? { title: title.trim() } : {}),
+      };
       const payload = buildSlate({
         issuer: identityToIssuer(id),
-        ...(election ? { context: { election } } : {}),
+        ...(Object.keys(context).length > 0 ? { context } : {}),
         positions,
         ...(adopts.length > 0 ? { adopts } : {}),
         ...(labels.length > 0 ? { labels } : {}),
@@ -426,6 +435,9 @@ export function ComposePanel() {
             added={fromSlates}
             onAdd={(entry) => {
               setFromSlates((current) => [...current, entry]);
+              // A copy's title and area fill in only what's still blank.
+              if (entry.context?.title && !title.trim()) setTitle(entry.context.title);
+              if (entry.context?.jurisdiction && !area.trim()) setArea(entry.context.jurisdiction);
               setToken("");
             }}
             onRemove={(id) => {
@@ -433,6 +445,32 @@ export function ComposePanel() {
               setToken("");
             }}
           />
+
+          <div className="card">
+            <h3>About this slate</h3>
+            <p className="hint">
+              Optional. A title readers see with your slate, and the area it speaks for.
+            </p>
+            <TextField
+              label="Title"
+              placeholder="e.g. Elm Street Tenants' November voter guide"
+              value={title}
+              onChange={(text) => {
+                setTitle(text);
+                setToken("");
+              }}
+            />
+            <TextField
+              label="Area"
+              placeholder="e.g. us/ca/santa-clara-county"
+              description={area.trim() ? jurisdictionLabel(area.trim().toLowerCase()) : undefined}
+              value={area}
+              onChange={(text) => {
+                setArea(text);
+                setToken("");
+              }}
+            />
+          </div>
 
           <div className="row">
             <button type="button" className="primary" onClick={sign}>

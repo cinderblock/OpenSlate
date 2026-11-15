@@ -3,6 +3,8 @@ import { adoptionMatches, createSlate, generateKeyPair, resolveAdoptions } from 
 import {
   adoptableSlates,
   adoptionFor,
+  copiedContext,
+  copiedLabels,
   copiedPositions,
   positionsFor,
   slateUri,
@@ -97,12 +99,77 @@ describe("adoptionFor", () => {
 });
 
 describe("copiedPositions", () => {
-  test("keeps the words, drops the other slate's label vocabulary", () => {
+  test("keeps the words and the labels", () => {
     const [slate] = decode(reported.token);
-    const copies = copiedPositions(slate ? positionsFor(slate, E) : []);
-    expect(copies[0]?.label).toBeUndefined();
+    if (!slate) throw new Error("expected a slate");
+    const copies = copiedPositions(positionsFor(slate, E), slate.payload);
+    expect(copies[0]?.label).toBe("Top pick");
     expect(copies[0]?.choice).toBe("Alice");
     expect(copies[1]?.statement).toBe("Bad bond.");
+  });
+
+  test("writes in the place and election a subject took from the other slate's context", () => {
+    const bare = { title: "Measure A", kind: "measure" };
+    const copies = copiedPositions([{ subject: bare, stance: "endorse", choice: "Yes" }], {
+      context: { election: E, jurisdiction: "us/ca/san-jose" },
+    });
+    expect(copies[0]?.subject).toEqual({ ...bare, jurisdiction: "us/ca/san-jose", election: E });
+    // Its own stay.
+    expect(
+      copiedPositions([{ subject: gov, stance: "endorse" }], {
+        context: { jurisdiction: "us/ca/x" },
+      })[0]?.subject,
+    ).toEqual(gov);
+  });
+});
+
+describe("copiedLabels", () => {
+  const copied = [
+    { subject: gov, stance: "endorse" as const, label: "Endorsed" },
+    { subject: prop1, stance: "lean_for" as const, label: "Recommended" },
+    { subject: old, stance: "lean_for" as const, label: "Recommended" },
+    { subject: { title: "Prop 2" }, stance: "oppose" as const, label: "Mixed" },
+    { subject: { title: "Prop 3" }, stance: "lean_against" as const, label: "Mixed" },
+    { subject: { title: "Prop 4" }, stance: "neutral" as const, label: "Undefined" },
+  ];
+  const from = {
+    labels: [
+      { label: "Recommended", description: "A majority vote." },
+      { label: "Unused" },
+      { label: "Endorsed", description: "A 75% vote." },
+      { label: "Mixed" },
+    ],
+  };
+
+  test("adds the used definitions in their order, with a stance only when the picks agree", () => {
+    expect(copiedLabels([], copied, from)).toEqual([
+      { label: "Recommended", description: "A majority vote.", stance: "lean_for" },
+      { label: "Endorsed", description: "A 75% vote.", stance: "endorse" },
+      { label: "Mixed" },
+      { label: "Undefined", stance: "neutral" },
+    ]);
+  });
+
+  test("keeps the publisher's own definition of a label they already have", () => {
+    const mine = [{ label: "Endorsed", description: "Our board's pick." }];
+    const next = copiedLabels(mine, copied, from);
+    expect(next[0]).toEqual(mine[0]);
+    expect(next.filter((l) => l.label === "Endorsed")).toHaveLength(1);
+  });
+
+  test("nothing new when nothing copied has a label", () => {
+    expect(copiedLabels([], [{ subject: gov, stance: "endorse" }], from)).toEqual([]);
+  });
+});
+
+describe("copiedContext", () => {
+  test("offers the title and area, not the election", () => {
+    expect(
+      copiedContext({
+        context: { election: E, jurisdiction: "us/ca/santa-clara-county", title: "Guide" },
+      }),
+    ).toEqual({ jurisdiction: "us/ca/santa-clara-county", title: "Guide" });
+    expect(copiedContext({})).toEqual({});
   });
 });
 

@@ -5,11 +5,14 @@ import {
   type AdoptMethod,
   adoptableSlates,
   adoptionFor,
+  copiedContext,
+  copiedLabels,
   copiedPositions,
   positionsFor,
   slateUri,
 } from "../lib/adoptionDraft";
 import type { DecodedSlate } from "../lib/collate";
+import { useMyLabels } from "../lib/myLabels";
 import { catalogQueryOptions, DEFAULT_PUBLIC_ENDORSEMENTS_CATALOG } from "../lib/query";
 import { subjectKey } from "../lib/subjects";
 import { STANCE_LABEL } from "./stanceOptions";
@@ -27,6 +30,8 @@ export interface ComposedAdoption {
   /** Absent for a copy, whose positions join the slate's own. */
   adoption?: Adoption;
   positions?: Position[];
+  /** A copy's suggested slate title and area, from the other slate's `context`. */
+  context?: { title?: string; jurisdiction?: string };
 }
 
 function positionLine(position: Position): string {
@@ -62,24 +67,40 @@ export function AdoptCard({
   // Positions left out of the chosen slate, by subject key: everything starts in.
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const { data: catalog } = useQuery(catalogQueryOptions(CATALOG_URL));
+  const [myLabels, setMyLabels] = useMyLabels();
 
   const slate = options.find((s) => s.source.id === sourceId);
   const offered = slate ? positionsFor(slate, election) : [];
   const chosen = offered.filter((p) => !excluded.has(subjectKey(p.subject)));
   const uri = slate && slateUri(slate, election, catalog?.entries ?? [], CATALOG_URL);
   const noLink = method === "reference" && !uri;
+  const copies = slate && method === "copy" ? copiedPositions(chosen, slate.payload) : [];
+  const newLabels = slate
+    ? copiedLabels(myLabels, copies, slate.payload).length - myLabels.length
+    : 0;
 
   function add() {
     if (!slate || chosen.length === 0 || noLink) return;
-    onAdd({
-      id: crypto.randomUUID(),
-      name: slate.source.name,
-      method,
-      count: chosen.length,
-      ...(method === "copy"
-        ? { positions: copiedPositions(chosen) }
-        : { adoption: adoptionFor(slate, chosen, method, uri) }),
-    });
+    if (method === "copy") {
+      // Their words for their picks come along: the labels join My labels.
+      if (newLabels > 0) setMyLabels(copiedLabels(myLabels, copies, slate.payload));
+      onAdd({
+        id: crypto.randomUUID(),
+        name: slate.source.name,
+        method,
+        count: chosen.length,
+        positions: copies,
+        context: copiedContext(slate.payload),
+      });
+    } else {
+      onAdd({
+        id: crypto.randomUUID(),
+        name: slate.source.name,
+        method,
+        count: chosen.length,
+        adoption: adoptionFor(slate, chosen, method, uri),
+      });
+    }
     setSourceId(null);
     setExcluded(new Set());
   }
@@ -133,9 +154,16 @@ export function AdoptCard({
                   offline, but your slate gets bigger.
                 </Radio>
                 <Radio value="copy">
-                  Copy: their positions become lines of your own, with no link back.
+                  Copy: their positions become lines of your own, with no link back. Their labels
+                  and statements come with them.
                 </Radio>
               </RadioGroup>
+              {newLabels > 0 && (
+                <p className="hint">
+                  Adds {newLabels} of their label{newLabels === 1 ? "" : "s"} to My labels, with
+                  what each means.
+                </p>
+              )}
               {noLink && (
                 <p className="hint">
                   This slate has no public address to point at. Use a snapshot or a copy.
