@@ -1,7 +1,7 @@
 import { contrastsFromBallot, LEAN_MIN_EVIDENCE, leanOf, type Position } from "@openslate/core";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useMemo } from "react";
-import type { DecodedSlate } from "./collate";
+import { type DecodedSlate, speakingSlates } from "./collate";
 import { useDecodedSlates } from "./myVote";
 import {
   type Catalog,
@@ -10,6 +10,7 @@ import {
   DEFAULT_PUBLIC_ENDORSEMENTS_CATALOG,
 } from "./query";
 import { isBallotSource, sourceIdOf } from "./sources";
+import { subjectKey } from "./subjectKey";
 
 /**
  * What the app knows about an endorser beyond its slates: a logo, and where its
@@ -52,6 +53,9 @@ export function directoryFromCatalog(
   const out = new Map<string, EndorserInfo>();
   for (const entry of catalog.entries) {
     const id = sourceIdOf(entry);
+    // The organization's own slate for that election stands in for the report:
+    // counting both would add up the same picks twice.
+    if (entry.superseded_by) continue;
     const info = out.get(id) ?? {};
     if (!info.logo && entry.logo) {
       info.logo = catalogEntryLogoUrl(entry, catalogUrl);
@@ -76,6 +80,8 @@ export function directoryFromCatalog(
 export function localLeans(slates: DecodedSlate[]): Map<string, EndorserLean> {
   const ballot: Position[] = [];
   const bySource = new Map<string, Position[]>();
+  // An organization's own slate and a report of it are one source: each race once.
+  const speaksFor = speakingSlates(slates);
   for (const slate of slates) {
     if (!slate.valid) continue;
     if (isBallotSource(slate.source)) {
@@ -83,7 +89,7 @@ export function localLeans(slates: DecodedSlate[]): Map<string, EndorserLean> {
       continue;
     }
     const list = bySource.get(slate.source.id) ?? [];
-    list.push(...slate.payload.positions);
+    list.push(...slate.payload.positions.filter((p) => speaksFor(slate, subjectKey(p.subject))));
     bySource.set(slate.source.id, list);
   }
   const out = new Map<string, EndorserLean>();

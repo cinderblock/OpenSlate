@@ -42,6 +42,8 @@ import {
   withNicknames,
 } from "./myVote";
 import { orderOverrideStore } from "./orderOverrides";
+import { withOrgKeys } from "./orgKeys";
+import { orgKeysStore } from "./orgKeysStore";
 import { type AgentTool, track } from "./usage";
 
 /**
@@ -88,16 +90,21 @@ async function currentSlates(): Promise<DecodedSlate[]> {
     knownIdentitiesCollection.toArrayWhenReady(),
   ]);
   const guides = friendGuidesStore.get();
+  const orgKeys = orgKeysStore.get();
   const key = JSON.stringify([
     rows.map((r) => r.token),
     guides,
     contacts.map((c) => [c.publicKey, c.displayName]),
+    orgKeys,
   ]);
   if (decoded?.key !== key) {
     decoded = {
       key,
       slates: withNicknames(
-        translateSlates(expandAdoptions([...decodeSlates(rows), ...decodeLocalGuides(guides)])),
+        withOrgKeys(
+          translateSlates(expandAdoptions([...decodeSlates(rows), ...decodeLocalGuides(guides)])),
+          orgKeys,
+        ),
         contacts,
       ),
     };

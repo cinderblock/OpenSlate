@@ -144,6 +144,7 @@ const ask = {
   rows: [{ token: imported, importedAt: "2026-10-21" }],
   follows: {},
   contacts: [{ publicKey: friendKey, displayName: "My friend Pat" }],
+  orgKeys: {},
 };
 
 describe("the catalog worker", () => {

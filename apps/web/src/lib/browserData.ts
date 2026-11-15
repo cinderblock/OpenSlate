@@ -90,6 +90,12 @@ export const LOCAL_KEYS: Readonly<Record<string, KeyInfo>> = {
     description: "Sources you removed, so nothing adds them back on its own.",
     group: "sources",
   },
+  "openslate.orgKeys.v1": {
+    label: "Organizations' own keys",
+    description:
+      "Which keys the public catalog says are an organization's own, so a slate the organization signed is shown with the reports of it, as signed by them. Taken from the catalog again on its next load.",
+    group: "sources",
+  },
   "openslate.disagreeMode.v1": {
     label: "Disagree mode",
     description: "How sources you disagree with count in two-way races.",

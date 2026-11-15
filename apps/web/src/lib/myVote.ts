@@ -12,6 +12,8 @@ import type { Area } from "./jurisdictions";
 import { EMPTY_AREA, upgradeArea } from "./jurisdictions";
 import { createLocalStore, useLocalStore } from "./localStore";
 import { withNicknames } from "./nicknames";
+import { withOrgKeys } from "./orgKeys";
+import { orgKeysStore } from "./orgKeysStore";
 import {
   type Follows,
   isCount,
@@ -195,8 +197,9 @@ export function localToday(): string {
  * Every imported slate, verified and decoded once, with the positions it
  * adopts from other slates (`expandAdoptions`), choices shown under the ballot
  * listing's spelling where they plainly mean a listed candidate
- * (`translateSlates`), and firsthand sources named by the user's nickname for
- * the issuer when they've set one.
+ * (`translateSlates`), an organization's own slate filed with the reports of
+ * it when the catalog vouches for its key (`withOrgKeys`), and firsthand
+ * sources named by the user's nickname for the issuer when they've set one.
  */
 export function useDecodedSlates(): { slates: DecodedSlate[]; isReady: boolean } {
   const { data, isReady } = useLiveQuery((q) => q.from({ slate: slatesCollection }));
@@ -213,7 +216,11 @@ export function useDecodedSlates(): { slates: DecodedSlate[]; isReady: boolean }
         : NO_SLATES,
     [checked, guides],
   );
-  const slates = useMemo(() => withNicknames(decoded, contacts), [decoded, contacts]);
+  const [orgKeys] = useLocalStore(orgKeysStore);
+  const slates = useMemo(
+    () => withNicknames(withOrgKeys(decoded, orgKeys), contacts),
+    [decoded, orgKeys, contacts],
+  );
   return { slates, isReady: isReady && checked !== undefined };
 }
 

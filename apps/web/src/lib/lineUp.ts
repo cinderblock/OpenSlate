@@ -10,6 +10,7 @@ import {
   type Race,
 } from "./collate";
 import { withNicknames } from "./nicknames";
+import { type OrgKeys, withOrgKeys } from "./orgKeys";
 import { raceSearchFields, raceSearchText } from "./search";
 import type { Follows } from "./sources";
 
@@ -28,6 +29,8 @@ export interface LineUpInput {
   catalog: DecodedSlate[];
   follows: Follows;
   contacts: Parameters<typeof withNicknames>[1];
+  /** Organizations' own keys, as the catalog vouches for them (orgKeys.ts). */
+  orgKeys: OrgKeys;
   /** Catalog entries that couldn't be used. */
   rejected: number;
   generatedAt: string;
@@ -67,10 +70,15 @@ export function lineUp({
   catalog,
   follows,
   contacts,
+  orgKeys,
   rejected,
   generatedAt,
 }: LineUpInput): LinedUp {
-  const gathered = gatherSlates(imported, catalog, follows);
+  const gathered = gatherSlates(
+    withOrgKeys(imported, orgKeys),
+    withOrgKeys(catalog, orgKeys),
+    follows,
+  );
   const slates = withNicknames(translateSlates(expandAdoptions(gathered.slates)), contacts);
   const races = collateRaces(slates, { follows: gathered.follows, includeUnfollowed: true });
   return {

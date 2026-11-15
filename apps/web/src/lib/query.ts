@@ -3,6 +3,7 @@ import type { PersistedClient, Persister } from "@tanstack/react-query-persist-c
 import { del, get, set } from "idb-keyval";
 import { scopeRegions } from "./catalogScope";
 import { type FetchJson, loadCatalog } from "./catalogShards";
+import { rememberOrgKeys } from "./orgKeysStore";
 import { throttleWrites } from "./throttleWrites";
 
 const CACHE_KEY = "openslate.query-cache";
@@ -85,6 +86,17 @@ export interface CatalogEntry {
    * notes, relative to the catalog URL. Older catalogs leave it out.
    */
   evidence?: string;
+  /**
+   * On an organization's own slate: the organization as the catalog's reports
+   * of it name it. The catalog checked the key is the organization's, so the
+   * slate and those reports are one source (orgKeys.ts).
+   */
+  reported_as?: { name: string; uri?: string; kind?: string };
+  /**
+   * On a researcher's report: the path of the organization's own slate for
+   * the same election, which speaks for it on every race both cover.
+   */
+  superseded_by?: string;
 }
 
 export function catalogEntryLogoUrl(entry: CatalogEntry, catalogUrl: string): string | undefined {
@@ -151,8 +163,11 @@ export interface CatalogBundleEntry extends CatalogEntry {
 }
 
 /** The curated public-endorsements catalog, live. */
-export const PUBLIC_ENDORSEMENTS_CATALOG =
-  "https://catalog.openslate.us/index.json";
+export const PUBLIC_ENDORSEMENTS_CATALOG = "https://catalog.openslate.us/index.json";
+
+/** How an organization gets the slate it signed into the public catalog. */
+export const SUBMIT_GUIDE =
+  "https://github.com/cinderblock/openslate-public-endorsements/blob/master/SUBMIT.md";
 
 const configuredCatalog = import.meta.env.VITE_PUBLIC_ENDORSEMENTS_CATALOG as string | undefined;
 
@@ -202,7 +217,13 @@ const fetchJson: FetchJson = async (url) => {
 export function catalogQueryOptions(catalogUrl: string) {
   return {
     queryKey: ["catalog", catalogUrl] as const,
-    queryFn: (): Promise<Catalog> => loadCatalog(catalogUrl, scopeRegions(), fetchJson),
+    queryFn: async (): Promise<Catalog> => {
+      const catalog = await loadCatalog(catalogUrl, scopeRegions(), fetchJson);
+      // Which organizations' own keys the catalog vouches for: only the
+      // default catalog's word is taken (orgKeys.ts).
+      if (catalogUrl === DEFAULT_PUBLIC_ENDORSEMENTS_CATALOG) rememberOrgKeys(catalog);
+      return catalog;
+    },
     staleTime: 1000 * 60 * 5,
   };
 }

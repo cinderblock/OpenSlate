@@ -25,6 +25,7 @@ import {
   DEFAULT_PUBLIC_ENDORSEMENTS_CATALOG,
   isArticlesEntry,
   PUBLIC_ENDORSEMENTS_CATALOG,
+  SUBMIT_GUIDE,
 } from "../lib/query";
 import { matchesSearch, searchTerms, searchTextOf } from "../lib/search";
 import { ELECTION_AUTHORITY, type Standing, sourceIdOf, standingOf } from "../lib/sources";
@@ -38,8 +39,19 @@ import { StandingToggle } from "./StandingToggle";
 import { Select } from "./ui/Select";
 import { SearchField, UrlField } from "./ui/TextField";
 
+/** An entry's own key: an organization's own slate and the report of it share slug and election. */
 function entryKey(entry: CatalogEntry): string {
-  return `${entry.slug}/${entry.election}`;
+  return entry.path;
+}
+
+/** Who an entry speaks for, by name. */
+function entryName(entry: CatalogEntry): string {
+  return entry.attribution?.of.name ?? entry.reported_as?.name ?? entry.issuer.name ?? entry.slug;
+}
+
+/** The entry's organization's site. */
+function entryUri(entry: CatalogEntry): string | undefined {
+  return entry.attribution?.of.uri ?? entry.reported_as?.uri;
 }
 
 /** An official candidate list: imported like a slate, but not something to follow. */
@@ -48,10 +60,12 @@ export function isBallotEntry(entry: CatalogEntry): boolean {
 }
 
 /**
- * A curated index of publicly-attributed slates. Every entry is a secondhand
- * report signed by the catalog's researcher, not by the named organization.
- * "Follow" or "Disagree" imports the entry and puts its organization on My
- * ballot, counted for or against what it backs.
+ * A curated index of publicly-attributed slates. Most entries are secondhand
+ * reports signed by the catalog's researcher, not by the named organization;
+ * an organization that signed its own slate is listed by that instead, and
+ * the report of it steps aside (orgKeys.ts). "Follow" or "Disagree" imports
+ * the entry and puts its organization on My ballot, counted for or against
+ * what it backs.
  */
 export function CatalogBrowser() {
   const queryClient = useQueryClient();
@@ -85,7 +99,10 @@ export function CatalogBrowser() {
       const elections = new Set(
         slate.payload.positions.map((p) => electionOf(p.subject, slate.payload)),
       );
-      for (const e of elections) set.add(`${slate.source.id}|${e ?? ""}`);
+      for (const e of elections) {
+        set.add(`${slate.source.id}|${e ?? ""}`);
+        if (!slate.source.secondhand) set.add(`signer:${slate.source.signerKey}|${e ?? ""}`);
+      }
     }
     return set;
   }, [slates]);
@@ -110,19 +127,38 @@ export function CatalogBrowser() {
   const today = localToday();
   const activeElection = election ?? elections.find((e) => e >= today) ?? elections.at(-1) ?? "";
 
+  // A report whose organization signed its own slate: listed under that slate instead.
+  const reportsOf = useMemo(() => {
+    const paths = new Set((catalog?.entries ?? []).map((entry) => entry.path));
+    const by = new Map<string, CatalogEntry[]>();
+    for (const entry of catalog?.entries ?? []) {
+      if (!entry.superseded_by || !paths.has(entry.superseded_by)) continue;
+      by.set(entry.superseded_by, [...(by.get(entry.superseded_by) ?? []), entry]);
+    }
+    return by;
+  }, [catalog]);
+  const isSuperseded = useCallback(
+    (entry: CatalogEntry) =>
+      entry.superseded_by !== undefined && reportsOf.get(entry.superseded_by)?.includes(entry),
+    [reportsOf],
+  );
+  /**
+   * What following an entry imports: an organization's own slate brings the
+   * report of it along, for the races its own slate doesn't cover.
+   */
+  const withReports = (entries: CatalogEntry[]) =>
+    entries.flatMap((entry) => [entry, ...(reportsOf.get(entry.path) ?? [])]);
+
   const rows = useMemo(() => {
     const terms = searchTerms(search);
     return (catalog?.entries ?? [])
       .filter((entry) => !activeElection || entry.election === activeElection)
+      .filter((entry) => !isSuperseded(entry))
       .filter(
         (entry) =>
           terms.length === 0 ||
           matchesSearch(
-            searchTextOf([
-              entry.attribution?.of.name ?? entry.slug,
-              entry.attribution?.of.uri,
-              entry.issuer.name,
-            ]),
+            searchTextOf([entryName(entry), entryUri(entry), entry.issuer.name, entry.slug]),
             terms,
           ),
       )
@@ -130,9 +166,9 @@ export function CatalogBrowser() {
         (a, b) =>
           // Ballot lists first: they're the frame the endorsements hang on.
           Number(isBallotEntry(b)) - Number(isBallotEntry(a)) ||
-          (a.attribution?.of.name ?? a.slug).localeCompare(b.attribution?.of.name ?? b.slug),
+          entryName(a).localeCompare(entryName(b)),
       );
-  }, [catalog, activeElection, search]);
+  }, [catalog, activeElection, search, isSuperseded]);
 
   // Each entry's source id once per catalog: it parses a URL, and every
   // render asked it of all several hundred entries, the list growing a few
@@ -144,6 +180,9 @@ export function CatalogBrowser() {
   const idOf = (entry: CatalogEntry) => sourceIds.get(entry) ?? sourceIdOf(entry);
 
   function isImported(entry: CatalogEntry): boolean {
+    // An organization's own slate shares its source with the report of it, so
+    // having the report isn't having the slate.
+    if (entry.reported_as) return imported.has(`signer:${entry.issuer.key}|${entry.election}`);
     return imported.has(`${idOf(entry)}|${entry.election}`);
   }
 
@@ -155,14 +194,21 @@ export function CatalogBrowser() {
       return;
     }
     setBusy((prev) => new Set(prev).add(key));
-    const result = await importCatalogEntry(entry, catalogUrl, knownTokens, queryClient);
+    let result: Awaited<ReturnType<typeof importCatalogEntry>> | undefined;
+    for (const each of withReports([entry])) {
+      const imported = await importCatalogEntry(each, catalogUrl, knownTokens, queryClient);
+      // The entry itself decides how it went; a report that won't come along costs only its extra races.
+      if (each === entry) result = imported;
+    }
     setBusy((prev) => {
       const next = new Set(prev);
       next.delete(key);
       return next;
     });
+    if (!result) return;
     if (result.kind === "error") {
-      setErrors((prev) => ({ ...prev, [key]: result.error }));
+      const { error } = result;
+      setErrors((prev) => ({ ...prev, [key]: error }));
     } else {
       setRemoved(sourceId, false);
       if (!isBallotEntry(entry) && !isArticlesEntry(entry)) setStanding(sourceId, standing);
@@ -172,7 +218,7 @@ export function CatalogBrowser() {
   /** Import every shown entry without following the ones you haven't chosen. */
   async function importAll() {
     track({ name: "catalog.import_all" });
-    const pending = rows.filter((entry) => !isImported(entry));
+    const pending = withReports(rows.filter((entry) => !isImported(entry)));
     const alreadyImported = new Set(slates.map((s) => s.source.id));
     // Sources new to this browser start unfollowed: comparing isn't trusting.
     defaultToUnfollowed(
@@ -216,9 +262,13 @@ export function CatalogBrowser() {
   return (
     <div className="catalog-browser">
       <p className="hint">
-        Each entry is a <strong>secondhand report</strong>: a researcher's signed record of what the
-        organization published, not a slate the organization signed itself. The source page is
-        linked from each one.
+        Most entries are <strong>secondhand reports</strong>: a researcher's signed record of what
+        the organization published, not a slate the organization signed itself. The source page is
+        linked from each one. An organization that signed its own slate is listed as{" "}
+        <strong>signed by them</strong>, and its own picks replace the report's.{" "}
+        <a href={SUBMIT_GUIDE} target="_blank" rel="noreferrer">
+          How an organization adds its own
+        </a>
       </p>
 
       {isLoading && <p className="hint">Loading catalog…</p>}
@@ -369,7 +419,8 @@ const CatalogRow = memo(function CatalogRow({
   const news = isArticlesEntry(entry);
   // Reference, not recommendations: added, never followed.
   const reference = ballot || news;
-  const name = entry.attribution?.of.name ?? entry.slug;
+  const name = entryName(entry);
+  const firsthand = !entry.attribution;
   const rowClass =
     has && (reference || standing === "follow")
       ? "following"
@@ -386,8 +437,8 @@ const CatalogRow = memo(function CatalogRow({
         logoBackground={entry.logo_background}
       />
       <div className="grow">
-        {httpHref(entry.attribution?.of.uri) ? (
-          <a href={httpHref(entry.attribution?.of.uri)} target="_blank" rel="noreferrer">
+        {httpHref(entryUri(entry)) ? (
+          <a href={httpHref(entryUri(entry))} target="_blank" rel="noreferrer">
             {name}
           </a>
         ) : (
@@ -399,8 +450,12 @@ const CatalogRow = memo(function CatalogRow({
           {news
             ? `${entry.articles} ${entry.articles === 1 ? "article" : "articles"}`
             : `${entry.positions} ${ballot ? "candidates" : "positions"}`}
-          {adoptedCount(entry) > 0 && ` + ${adoptedCount(entry)} adopted`} · reported by{" "}
-          {entry.issuer.name ?? "a researcher"}
+          {adoptedCount(entry) > 0 && ` + ${adoptedCount(entry)} adopted`} ·{" "}
+          {firsthand ? (
+            <strong>signed by them</strong>
+          ) : (
+            `reported by ${entry.issuer.name ?? "a researcher"}`
+          )}
           {entry.attribution &&
             ` · ${entry.attribution.mode} ${formatLocalDate(entry.attribution.retrieved_at)}`}
           {catalogEntryEvidenceUrl(entry, catalogUrl) && (

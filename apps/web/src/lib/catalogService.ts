@@ -43,6 +43,7 @@ export interface LineUpAsk {
   rows: ImportedRow[];
   follows: LineUpInput["follows"];
   contacts: LineUpInput["contacts"];
+  orgKeys: LineUpInput["orgKeys"];
 }
 
 export interface CatalogService {
@@ -89,7 +90,7 @@ export function createCatalogService(deps: CopyDeps): CatalogService {
     load: (catalogUrl, changed) => void loader.load(catalogUrl, changed),
     status,
     subscribe: loader.subscribe,
-    async lineUp({ rows, follows, contacts }) {
+    async lineUp({ rows, follows, contacts, orgKeys }) {
       const current = loader.status();
       if (current.state !== "ready") throw new Error("the catalog isn't loaded");
       const copy = current.copy;
@@ -109,6 +110,7 @@ export function createCatalogService(deps: CopyDeps): CatalogService {
         catalog,
         follows,
         contacts,
+        orgKeys,
         rejected: copy.rejected,
         generatedAt: copy.generatedAt,
       });

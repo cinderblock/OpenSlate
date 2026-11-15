@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adoptedCounts } from "../lib/adoptions";
-import { type DecodedSlate, electionOf } from "../lib/collate";
+import { type DecodedSlate, electionOf, speakingSlates } from "../lib/collate";
 import { formatElectionDate } from "../lib/dates";
 import {
   removeSlates,
@@ -32,6 +32,7 @@ import {
   type Standing,
   standingOf,
 } from "../lib/sources";
+import { subjectKey } from "../lib/subjectKey";
 import { useGrowingCount } from "../lib/useGrowingCount";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { ContactsCard } from "./ContactsCard";
@@ -52,6 +53,11 @@ interface SourceGroup {
   slates: DecodedSlate[];
   elections: string[];
   positions: number;
+  /**
+   * Of `positions`, those still from a researcher's report, where the source
+   * also signed its own slate: races its own slate doesn't cover.
+   */
+  reported: number;
   /** Links attached to ballot items (SPEC §3.15). */
   articles: number;
   standing: Standing;
@@ -63,6 +69,9 @@ interface SourceGroup {
 
 function groupBySource(slates: DecodedSlate[], follows: Follows): SourceGroup[] {
   const groups = new Map<string, SourceGroup>();
+  // An organization's own slate and a report of it are one source (orgKeys.ts):
+  // each race counted once, from the slate that speaks for it.
+  const speaksFor = speakingSlates(slates);
   for (const slate of slates) {
     const group = groups.get(slate.source.id) ?? {
       source: slate.source,
@@ -70,13 +79,20 @@ function groupBySource(slates: DecodedSlate[], follows: Follows): SourceGroup[] 
       slates: [],
       elections: [],
       positions: 0,
+      reported: 0,
       articles: 0,
       standing: standingOf(follows, slate.source.id),
       count: countOf(follows, slate.source.id),
       ballot: isBallotSource(slate.source),
     };
     group.slates.push(slate);
-    group.positions += slate.payload.positions.length;
+    // Shown as the source signed it, once it has signed anything itself.
+    if (group.source.secondhand && !slate.source.secondhand) group.source = slate.source;
+    const speaking = slate.payload.positions.filter((p) =>
+      speaksFor(slate, subjectKey(p.subject)),
+    ).length;
+    group.positions += speaking;
+    if (slate.source.secondhand) group.reported += speaking;
     group.articles += slate.payload.articles?.length ?? 0;
     for (const { subject } of [...slate.payload.positions, ...(slate.payload.articles ?? [])]) {
       const election = electionOf(subject, slate.payload);
@@ -90,6 +106,16 @@ function groupBySource(slates: DecodedSlate[], follows: Follows): SourceGroup[] 
       return { ...g, elections, searchText: sourceSearchText(g.source, elections) };
     })
     .sort((a, b) => a.source.name.localeCompare(b.source.name));
+}
+
+/** Who signed a source's slates, as its row says it. */
+function sourceSigning(group: SourceGroup): string {
+  const { source } = group;
+  if (source.secondhand)
+    return `reported by ${source.signerName ?? "a researcher"}, not signed by them`;
+  if (group.reported === 0) return "signed by them";
+  const report = group.slates.find((s) => s.source.secondhand)?.source.signerName ?? "a researcher";
+  return `signed by them, with ${group.reported} more from ${report}'s report of them`;
 }
 
 type AddTab = "catalog" | "paste";
@@ -404,9 +430,7 @@ const SourceRow = memo(function SourceRow({ group }: { group: SourceGroup }) {
             : ""}
           {group.articles > 0 &&
             `${group.articles} ${group.articles === 1 ? "article" : "articles"} · `}
-          {source.secondhand
-            ? `reported by ${source.signerName ?? "a researcher"}, not signed by them`
-            : "signed by them"}
+          {sourceSigning(group)}
           {group.slates.some((s) => !s.valid) && (
             <span className="warning"> · a slate failed verification</span>
           )}

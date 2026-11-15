@@ -34,6 +34,12 @@ export interface Source {
 export interface SourceInput {
   issuer: { key: string; name?: string; kind?: string; uri?: string };
   attribution?: { of: { name: string; uri?: string; kind?: string } };
+  /**
+   * On a catalog entry for an organization's own slate: the organization as
+   * the catalog's reports of it name it (orgKeys.ts). Its source is then the
+   * reports' source. A payload never has it.
+   */
+  reported_as?: { name: string; uri?: string; kind?: string };
 }
 
 /**
@@ -62,7 +68,7 @@ export function shortKey(publicKey: string | undefined): string {
 }
 
 export function sourceIdOf(input: SourceInput): string {
-  const of = input.attribution?.of;
+  const of = input.attribution?.of ?? input.reported_as;
   if (!of) return `key:${input.issuer.key}`;
   return `of:${normaliseEntityUri(of.uri) ?? of.name.trim().toLowerCase()}`;
 }

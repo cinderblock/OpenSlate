@@ -397,16 +397,26 @@ function moveToOtherSide(race: Field): void {
 }
 
 /**
- * A source can have several slates covering the same race (a reissue, or a
- * firsthand slate imported twice). Only its newest slate speaks for it; the
- * first of those imported, where two were issued at once. Answers whether
- * `slate` speaks for its source on the race keyed `key`.
+ * A source can have several slates covering the same race (a reissue, a
+ * firsthand slate imported twice, or an organization's own slate beside a
+ * researcher's report of it, orgKeys.ts). Only one speaks for it: its own
+ * slate over any report (SPEC §7.1), then the newest; the first of those
+ * imported, where two were issued at once. Answers whether `slate` speaks for
+ * its source on the race keyed `key`.
  *
  * Most sources have one slate, which always speaks for them: only sources with
  * several are compared, race by race. (Comparing every position by a key made
  * of race and source was most of what collating a catalog cost.)
  */
-function newestSlates(slates: DecodedSlate[]): (slate: DecodedSlate, key: string) => boolean {
+/** Whether `slate` speaks for its source over `other`, where both cover a race. */
+function speaksOver(slate: DecodedSlate, other: DecodedSlate): boolean {
+  if (slate.source.secondhand !== other.source.secondhand) return !slate.source.secondhand;
+  return slate.payload.issued_at > other.payload.issued_at;
+}
+
+export function speakingSlates(
+  slates: DecodedSlate[],
+): (slate: DecodedSlate, key: string) => boolean {
   const bySource = new Map<string, DecodedSlate[]>();
   for (const slate of slates) {
     const same = bySource.get(slate.source.id);
@@ -422,7 +432,7 @@ function newestSlates(slates: DecodedSlate[]): (slate: DecodedSlate, key: string
       for (const position of slate.payload.positions) {
         const key = subjectKey(position.subject);
         const current = newest.get(key);
-        if (!current || slate.payload.issued_at > current.payload.issued_at) newest.set(key, slate);
+        if (!current || speaksOver(slate, current)) newest.set(key, slate);
       }
     }
     for (const slate of same) {
@@ -447,7 +457,7 @@ export function listedJurisdictions(
   slates: DecodedSlate[],
   options: Pick<CollateOptions, "follows" | "election" | "includeUnfollowed">,
 ): Map<string, string | undefined> {
-  const speaksFor = newestSlates(slates);
+  const speaksFor = speakingSlates(slates);
   const seen = new Map<string, string | undefined>();
   const listed = new Set<string>();
   for (const slate of slates) {
@@ -475,7 +485,7 @@ export function listedJurisdictions(
  */
 export function collateRaces(slates: DecodedSlate[], options: CollateOptions): Race[] {
   const { only } = options;
-  const speaksFor = newestSlates(slates);
+  const speaksFor = speakingSlates(slates);
 
   interface Building extends Race {
     sourceIds: Set<string>;

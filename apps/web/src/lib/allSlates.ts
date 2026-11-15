@@ -14,7 +14,9 @@ import type { Race } from "./collate";
 import { slatesCollection } from "./collections";
 import { useKnownIdentities } from "./identities";
 import type { LinedUp } from "./lineUp";
+import { useLocalStore } from "./localStore";
 import { useFollows } from "./myVote";
+import { orgKeysStore } from "./orgKeysStore";
 import {
   type Catalog,
   catalogQueryOptions,
@@ -193,6 +195,7 @@ export function useAllRaces(enabled: boolean): AllRacesState {
   const { data: rows, isReady } = useLiveQuery((q) => q.from({ slate: slatesCollection }));
   const contacts = useKnownIdentities();
   const [follows] = useFollows();
+  const [orgKeys] = useLocalStore(orgKeysStore);
   const [all, setAll] = useState<AllRaces | undefined>();
   const [scope] = useCatalogScope();
   const regions = scopeRegions(scope).join();
@@ -216,12 +219,13 @@ export function useAllRaces(enabled: boolean): AllRacesState {
         rows.map((row) => row.token.slice(-16)),
         follows,
         contacts.map((contact) => [contact.publicKey, contact.displayName]),
+        orgKeys,
       ])
     : undefined;
 
   // `signature` stands for these, which can be new objects on any render.
-  const inputs = useRef({ rows, follows, contacts });
-  inputs.current = { rows, follows, contacts };
+  const inputs = useRef({ rows, follows, contacts, orgKeys });
+  inputs.current = { rows, follows, contacts, orgKeys };
 
   useEffect(() => {
     if (!signature) return;
@@ -229,7 +233,7 @@ export function useAllRaces(enabled: boolean): AllRacesState {
       setAll(last.all);
       return;
     }
-    const { rows, follows, contacts } = inputs.current;
+    const { rows, follows, contacts, orgKeys } = inputs.current;
     let live = true;
     catalog
       .lineUp({
@@ -240,6 +244,7 @@ export function useAllRaces(enabled: boolean): AllRacesState {
           publicKey,
           ...(displayName !== undefined ? { displayName } : {}),
         })),
+        orgKeys,
       })
       .then(
         (linedUp) => {
