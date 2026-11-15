@@ -256,7 +256,7 @@ to submit one. A chapter-signed slate reaches voters only if each voter pastes i
 Why it matters: the org gets nothing visible for signing its own slate, so there's no reason
 to sign. This blocks the first org that signs for itself.
 
-## Copying another slate in Compose drops its labels and context
+## Copying another slate in Compose drops its labels and context (in progress — publish-flow-gaps thread, `plans/publish-flow-gaps.md`)
 
 Found 2026-11-14 in the same run-through. Copying the 158-position Silicon Valley DSA report
 ("From another slate" → Copy) and signing kept every stance, choice, statement and source, but
@@ -267,7 +267,7 @@ lost all 158 `label`s, the 8 label definitions ("Endorsed", "Recommended", …),
 Why it matters: an org taking over a report of its own guide loses its own words for its picks,
 and has to re-create every label and re-apply it pick by pick.
 
-## The Identities page only makes unnamed individual keys, with no backup prompt
+## The Identities page only makes unnamed individual keys, with no backup prompt (in progress — publish-flow-gaps thread, `plans/publish-flow-gaps.md`)
 
 Found 2026-11-14. Publish → Identities → "+ Generate new identity" (`generate()` in
 `apps/web/src/components/IdentityPanel.tsx`) hardcodes `kind: "individual"`, takes the name
@@ -287,7 +287,7 @@ Found 2026-11-14. SPEC §7 describes an org proving its key with
 Why it matters: a voter can't tell a chapter's real key from someone else claiming its name.
 "Signed by them" proves only the key, not who holds it.
 
-## A full slate can only be shared as a 174 KB block of text
+## A full slate can only be shared as a 174 KB block of text (in progress — publish-flow-gaps thread, `plans/publish-flow-gaps.md`)
 
 Found 2026-11-14. After signing 158 positions, Compose offers Copy and Show QR on a
 174,014-character token. No QR can hold that, and there's no download or link. "Load from URL"
