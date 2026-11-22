@@ -56,9 +56,8 @@ export function AllSlatesLoading({ state }: { state: AllRacesState }) {
         )
       )}
       <p className="hint">
-        Every slate in the public catalog for your state comes down together, so its host can't tell
-        which races you're looking up. It's kept in this browser for next time, and adds nothing to
-        My ballot.
+        Downloading all public endorsements for your state at once so the server can't tell which
+        races you're viewing. Saved on this device for next time — won't change My ballot.
       </p>
     </div>
   );
@@ -68,9 +67,9 @@ export function AllSlatesLoading({ state }: { state: AllRacesState }) {
 export function CatalogNote({ all }: { all: NonNullable<AllRacesState["all"]> }) {
   return (
     <p className="hint">
-      The public catalog as of {formatLocalDate(all.generatedAt)}, plus anything you've imported.
+      Directory updated {formatLocalDate(all.generatedAt)}, plus your saved endorsers.
       {all.rejected > 0 &&
-        ` ${plural(all.rejected, "catalog slate")} didn't verify, so they're left out.`}
+        ` (${plural(all.rejected, "guide")} couldn't be verified and ${all.rejected === 1 ? "was" : "were"} skipped.)`}
     </p>
   );
 }

@@ -80,13 +80,13 @@ function FollowedResult({ subject, choice }: { subject: Subject; choice?: string
     const news = raceLinks({ subject }, localToday()).find((link) => link.label === "News");
     return (
       <p className="hint">
-        No results here: they're not in civicAPI, which covers statewide and legislative races. The
-        county elections office has local counts.
+        Local race results aren't available in the national feed — check your county elections
+        office.
         {news && (
           <>
             {" "}
             <a href={news.href} target="_blank" rel="noreferrer">
-              Search the news ↗
+              Search news ↗
             </a>
           </>
         )}
@@ -224,7 +224,7 @@ export function FollowedRaceCard({
       <FollowedResult subject={subject} {...(choice ? { choice } : {})} />
       <p className="followed-line">
         <RaceLink raceKey={item.key} all>
-          All slates, polls and results
+          See all endorsers, polls & results
         </RaceLink>
       </p>
     </li>

@@ -105,7 +105,7 @@ const RaceRow = memo(function RaceRow({
         {placement !== "out" && <span className="tag tag-inline">{PLACE_TAG[placement]}</span>}
         {title.label && <div className="hint">{title.label}</div>}
         <div className="race-row-counts">
-          <strong>{plural(tally.sources, "slate")}</strong>
+          <strong>{plural(tally.sources, "endorser")}</strong>
           {lead.length > 0 && tally.sources > 0 && ` · ${lead.map(countsOf).join(" · ")}`}
           {lead.length > 0 &&
             tally.sources === 0 &&
@@ -201,11 +201,11 @@ function RaceList({
     <>
       <PageSearch
         search={search}
-        label="Search every race"
-        placeholder="Find a seat, measure, candidate, place or endorser"
+        label="Search all races"
+        placeholder="Search by office, measure, candidate, city, or endorser…"
       >
         {found.length === 0
-          ? `Nothing in the catalog matches “${search.query.trim()}”.`
+          ? `No races match “${search.query.trim()}”.`
           : `${plural(shown.length, "race")} match${shown.length === 1 ? "es" : ""}.`}
       </PageSearch>
       <div className="all-races-filters no-print">
@@ -218,7 +218,7 @@ function RaceList({
           />
         )}
         <Segmented<ContestFilter>
-          aria-label="Kind of race"
+          aria-label="Race type"
           value={contest}
           onChange={setContest}
           options={CONTEST_FILTERS}
@@ -226,8 +226,8 @@ function RaceList({
       </div>
       {!search.searching && (
         <p className="hint">
-          {plural(shown.length, "race")} in {plural(sections.length, "place")}. Open a place, or
-          search for a name.
+          {plural(shown.length, "race")} across {plural(sections.length, "area")}. Open a section or
+          search above.
         </p>
       )}
       <div className="ballot-sections">
@@ -247,7 +247,7 @@ function RaceList({
         {scattered.length > 0 && (
           <RaceSection
             key={`${election}|scattered`}
-            label="Those words, but apart"
+            label="Partial matches"
             races={scattered}
             defaultOpen={false}
             area={area}
@@ -294,16 +294,16 @@ export function AllRacesPanel() {
     <section className="panel">
       <h2>All races</h2>
       <p className="hint">
-        Every race and measure in the public catalog, on your ballot or not, with every slate for
-        and against it.
+        Browse every race and ballot measure in the directory — even races outside your district —
+        and see every endorsement for or against each choice.
       </p>
       <CatalogRegions />
 
       {followed.length > 0 && (
         <>
-          <h3>Following</h3>
+          <h3>Watching</h3>
           <p className="hint">
-            Kept in this browser. Following a race here changes nothing on My ballot.
+            Saved on this device. Watching a race here doesn't add it to My ballot.
           </p>
           <ul className="followed-races">
             {followed.map((item) => (

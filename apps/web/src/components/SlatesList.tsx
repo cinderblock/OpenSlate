@@ -86,13 +86,13 @@ export function SlatesList() {
   }, [query, rows, fuse, sortKey, sortAsc]);
 
   if (rows.length === 0) {
-    return <p className="hint">No slates imported yet. Add some above.</p>;
+    return <p className="hint">No endorsement files saved yet.</p>;
   }
 
   return (
     <div className="slates-list">
       <SearchField
-        placeholder={`search ${rows.length} slate(s) by issuer name, key, or election…`}
+        placeholder={`Search ${rows.length} saved file${rows.length === 1 ? "" : "s"}…`}
         value={query}
         onChange={setQuery}
       />
@@ -100,19 +100,19 @@ export function SlatesList() {
         <thead>
           <tr>
             <SortHeader column="displayName" sortKey={sortKey} sortAsc={sortAsc} onToggle={setSort}>
-              Issuer
+              Author
             </SortHeader>
             <SortHeader column="election" sortKey={sortKey} sortAsc={sortAsc} onToggle={setSort}>
               Election
             </SortHeader>
             <SortHeader column="positions" sortKey={sortKey} sortAsc={sortAsc} onToggle={setSort}>
-              Positions
+              Endorsements
             </SortHeader>
             <SortHeader column="importedAt" sortKey={sortKey} sortAsc={sortAsc} onToggle={setSort}>
-              Imported
+              Added
             </SortHeader>
             <SortHeader column="valid" sortKey={sortKey} sortAsc={sortAsc} onToggle={setSort}>
-              Valid
+              Verified
             </SortHeader>
           </tr>
         </thead>

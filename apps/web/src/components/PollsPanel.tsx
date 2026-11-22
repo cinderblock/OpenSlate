@@ -5,87 +5,92 @@ interface PollsPanelProps {
   subject: Subject;
 }
 
+const POPULATION_LABEL: Record<string, string> = {
+  lv: "Likely voters",
+  rv: "Registered voters",
+  a: "Adults",
+  v: "Voters",
+};
+
 export function PollsPanel({ subject }: PollsPanelProps) {
   const { lookup, polls, loading, firstError } = useRacePolls(subject);
-
-  const officeLabel = lookup.office && lookup.office !== "other" ? lookup.office : undefined;
 
   return (
     <div className="card">
       <div className="card-title">
         <strong>Recent polls</strong>
-        {lookup.subjectKeys.map((key) => (
-          <span key={key} className="tag">
-            {key}
-          </span>
-        ))}
-        {officeLabel && <span className="tag">office: {officeLabel.replace("_", " ")}</span>}
       </div>
 
       {loading && <p className="hint">Loading polls…</p>}
 
-      {firstError && (
-        <p className="hint warning">
-          Couldn't load polls: {firstError instanceof Error ? firstError.message : "unknown error"}
-        </p>
-      )}
+      {firstError && <p className="hint warning">Couldn't load polls right now.</p>}
 
       {!loading && !firstError && polls.length === 0 && (
-        <EmptyPolls subjectKeys={lookup.subjectKeys} officeLabel={officeLabel} />
+        <EmptyPolls tracked={lookup.subjectKeys.length > 0} />
       )}
 
       {polls.length > 0 && (
         <ul className="position-list">
-          {polls.slice(0, 10).map((poll) => (
-            <li key={poll.id}>
-              <span className="position-subject">
-                <strong>{poll.pollster}</strong>
-                {poll.population && (
-                  <span className="tag-inline"> {poll.population.toUpperCase()}</span>
-                )}
-                {poll.sample_size && <span className="hint"> n={poll.sample_size}</span>}
-                {poll.end_date && <span className="hint"> · {poll.end_date}</span>}
-                {poll.partisan && (
-                  <span className="warning" title="Partisan-affiliated poll">
-                    {" "}
-                    · partisan ({poll.partisan})
-                  </span>
-                )}
-                <div className="hint">
-                  {poll.answers.map((a, i) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a static list that never reorders
-                    <span key={`${poll.id}-${a.choice}-${i}`}>
-                      {i > 0 && " · "}
-                      <strong>{a.choice}</strong> {a.pct.toFixed(1)}%
-                    </span>
-                  ))}
-                  {poll.url && (
-                    <>
+          {polls.slice(0, 10).map((poll) => {
+            const pop = poll.population
+              ? (POPULATION_LABEL[poll.population.toLowerCase()] ?? poll.population.toUpperCase())
+              : undefined;
+            return (
+              <li key={poll.id}>
+                <span className="position-subject">
+                  <strong>{poll.pollster}</strong>
+                  {poll.end_date && <span className="hint"> · {poll.end_date}</span>}
+                  {(poll.sample_size || pop) && (
+                    <span className="hint">
                       {" · "}
-                      <a href={poll.url} target="_blank" rel="noreferrer">
-                        source
-                      </a>
-                    </>
+                      {[poll.sample_size?.toLocaleString(), pop?.toLowerCase()]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </span>
                   )}
-                </div>
-              </span>
-            </li>
-          ))}
+                  {poll.partisan && (
+                    <span className="warning" title="Partisan-sponsored poll">
+                      {" "}
+                      · partisan ({poll.partisan})
+                    </span>
+                  )}
+                  <div className="hint">
+                    {poll.answers.map((a, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: a static list that never reorders
+                      <span key={`${poll.id}-${a.choice}-${i}`}>
+                        {i > 0 && " · "}
+                        <strong>{a.choice}</strong> {a.pct.toFixed(1)}%
+                      </span>
+                    ))}
+                    {poll.url && (
+                      <>
+                        {" · "}
+                        <a href={poll.url} target="_blank" rel="noreferrer">
+                          source
+                        </a>
+                      </>
+                    )}
+                  </div>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
 
       <p className="hint">
-        Polling data via{" "}
+        Polls via{" "}
         <a href={pollsSource.url} target="_blank" rel="noreferrer">
           {pollsSource.name}
         </a>
         {pollsSource.license && (
           <>
             {" "}
-            — licensed{" "}
+            (
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
               {pollsSource.license}
             </a>
+            )
           </>
         )}
         .
@@ -94,29 +99,19 @@ export function PollsPanel({ subject }: PollsPanelProps) {
   );
 }
 
-function EmptyPolls({ subjectKeys, officeLabel }: { subjectKeys: string[]; officeLabel?: string }) {
-  if (subjectKeys.length === 0) {
+function EmptyPolls({ tracked }: { tracked: boolean }) {
+  if (!tracked) {
     return (
-      <p className="hint">
-        VoteHub doesn't track polls of this race. It covers governor and U.S. Senate and House
-        races, some other statewide offices and measures, and big-city mayors.
-      </p>
+      <p className="hint">Public polling isn't typically tracked for local races of this type.</p>
     );
   }
   return (
     <p className="hint">
-      No {officeLabel ?? ""} polls found. Tried{" "}
-      {subjectKeys.map((key, i) => (
-        <span key={key}>
-          {i > 0 && ", "}
-          <code className="key">{key}</code>
-        </span>
-      ))}
-      . If VoteHub's dataset has no polls of this race, none will show. Browse{" "}
+      No recent public polls found for this race. You can check{" "}
       <a href="https://votehub.com" target="_blank" rel="noreferrer">
-        votehub.com
+        VoteHub
       </a>{" "}
-      to confirm.
+      for updates.
     </p>
   );
 }

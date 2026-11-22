@@ -246,7 +246,7 @@ export function CatalogBrowser() {
     }
     setBulk(null);
     setBulkSummary(
-      `Imported ${pending.length - failed} for comparison${failed ? `, ${failed} failed` : ""}. Follow the ones you trust.`,
+      `Downloaded ${pending.length - failed} guides for comparison${failed ? ` (${failed} failed)` : ""}. Follow any you trust.`,
     );
   }
 
@@ -262,19 +262,18 @@ export function CatalogBrowser() {
   return (
     <div className="catalog-browser">
       <p className="hint">
-        Most entries are <strong>secondhand reports</strong>: a researcher's signed record of what
-        the organization published, not a slate the organization signed itself. The source page is
-        linked from each one. An organization that signed its own slate is listed as{" "}
-        <strong>signed by them</strong>, and its own picks replace the report's.{" "}
+        Most entries are collected from each organization's public endorsement page, with a link to
+        the original source. Organizations that publish directly are marked{" "}
+        <strong>verified directly</strong>.{" "}
         <a href={SUBMIT_GUIDE} target="_blank" rel="noreferrer">
-          How an organization adds its own
+          Submit your organization's guide
         </a>
       </p>
 
-      {isLoading && <p className="hint">Loading catalog…</p>}
+      {isLoading && <p className="hint">Loading directory…</p>}
       {error && (
         <p className="error">
-          Could not load catalog: {error instanceof Error ? error.message : String(error)}
+          Couldn't load the directory: {error instanceof Error ? error.message : String(error)}
         </p>
       )}
 
@@ -293,7 +292,7 @@ export function CatalogBrowser() {
             <SearchField
               className="grow"
               label="Search"
-              placeholder="organization name, site or reporter…"
+              placeholder="Search organizations, newspapers, or websites…"
               value={search}
               onChange={setSearch}
             />
@@ -321,7 +320,7 @@ export function CatalogBrowser() {
             })}
             {shownCount < rows.length && <li ref={sentinel} className="growing-end" aria-hidden />}
           </ul>
-          {rows.length === 0 && <p className="hint">No entries match.</p>}
+          {rows.length === 0 && <p className="hint">No matching endorsers found.</p>}
 
           <div className="row">
             <button
@@ -331,10 +330,10 @@ export function CatalogBrowser() {
             >
               <Download className="icon" />{" "}
               {bulk
-                ? `Importing ${bulk.done}/${bulk.total}…`
+                ? `Downloading ${bulk.done}/${bulk.total}…`
                 : pendingCount === 0
-                  ? "All shown are imported"
-                  : `Import the other ${pendingCount} to compare`}
+                  ? "All shown guides are downloaded"
+                  : `Download all ${pendingCount} for comparison`}
             </button>
             {bulkSummary && <span className="hint">{bulkSummary}</span>}
           </div>
@@ -342,7 +341,7 @@ export function CatalogBrowser() {
       )}
 
       <details>
-        <summary>Use a different catalog</summary>
+        <summary>Use a custom directory URL</summary>
         <div className="row">
           <UrlField
             className="grow"
@@ -449,20 +448,18 @@ const CatalogRow = memo(function CatalogRow({
         <div className="hint">
           {news
             ? `${entry.articles} ${entry.articles === 1 ? "article" : "articles"}`
-            : `${entry.positions} ${ballot ? "candidates" : "positions"}`}
+            : `${entry.positions} ${ballot ? "candidates" : "endorsements"}`}
           {adoptedCount(entry) > 0 && ` + ${adoptedCount(entry)} adopted`} ·{" "}
           {firsthand ? (
-            <strong>signed by them</strong>
+            <strong>verified directly</strong>
           ) : (
-            `reported by ${entry.issuer.name ?? "a researcher"}`
+            `from public guide (${formatLocalDate(entry.attribution?.retrieved_at ?? "")})`
           )}
-          {entry.attribution &&
-            ` · ${entry.attribution.mode} ${formatLocalDate(entry.attribution.retrieved_at)}`}
           {catalogEntryEvidenceUrl(entry, catalogUrl) && (
             <>
               {" · "}
               <a href={catalogEntryEvidenceUrl(entry, catalogUrl)} target="_blank" rel="noreferrer">
-                what was captured
+                archived source
               </a>
             </>
           )}

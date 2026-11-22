@@ -19,6 +19,7 @@ import {
   type RacePosition,
   stanceTone,
 } from "../lib/collate";
+import { formatElectionDate } from "../lib/dates";
 import { followedSubject } from "../lib/followedRaces";
 import {
   type GuideForSubject,
@@ -27,6 +28,7 @@ import {
   useGuideReferences,
   useGuideSubjects,
 } from "../lib/guides";
+import { jurisdictionLabel } from "../lib/jurisdictions";
 import { localToday, useDecodedSlates, useFollows } from "../lib/myVote";
 import { type ParsedRaceSlug, parseRaceSlug, raceSlug } from "../lib/raceSlug";
 import {
@@ -328,15 +330,13 @@ function RaceView({
         )}
       </div>
       <p className="hint">
-        {subject?.kind && <span className="tag">{subject.kind}</span>}{" "}
-        {jurisdiction && <span>{jurisdiction}</span>}
-        {election && <span> · {election}</span>}
-        {subject?.id && (
-          <>
-            {" · "}
-            <code className="key">{subject.id}</code>
-          </>
-        )}
+        {[
+          subject?.kind ? subject.kind.charAt(0).toUpperCase() + subject.kind.slice(1) : undefined,
+          jurisdiction ? jurisdictionLabel(jurisdiction) : undefined,
+          election ? formatElectionDate(election) : undefined,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
 
       <div className="race-layout">
@@ -408,10 +408,10 @@ function RaceView({
             {!everySlate ? (
               <p>
                 <RaceLink raceKey={targetKey} all pin={pinned} className="button-link">
-                  <Users className="icon" aria-hidden="true" /> See all slates
+                  <Users className="icon" aria-hidden="true" /> See all endorsers
                 </RaceLink>{" "}
                 <span className="hint">
-                  Every slate in the public catalog, not only the ones you've imported.
+                  Include every organization in the directory, not just the ones you saved.
                 </span>
               </p>
             ) : (
@@ -420,7 +420,7 @@ function RaceView({
                 {all && tally && tally.sources > 0 && (
                   <div className="card">
                     <h3>
-                      {plural(tally.sources, "slate")} on this{" "}
+                      {plural(tally.sources, "endorser")} on this{" "}
                       {subject?.kind === "measure" ? "measure" : "race"}
                     </h3>
                     <AllSlatesFilters tally={tally} filter={filter} onChange={setFilter} />
@@ -443,9 +443,9 @@ function RaceView({
                 <div className="card">
                   <p className="hint">
                     {all
-                      ? "No slate in the public catalog has this race."
-                      : "No endorsements imported for this race yet."}{" "}
-                    Add some in <Link to="/sources">Sources</Link>.
+                      ? "No endorsers in the directory have weighed in on this race yet."
+                      : "None of your saved endorsers have weighed in on this race yet."}{" "}
+                    Browse more under <Link to="/sources">Endorsers</Link>.
                   </p>
                 </div>
               )}
@@ -455,9 +455,8 @@ function RaceView({
               <RaceUnlistedNote race={race} />
               {race.onBallot && !tally && (
                 <p className="hint">
-                  {race.choices.filter((c) => c.onBallot).length} on the ballot ·{" "}
-                  {race.followedSources} of {race.totalSources} sources with a position here are
-                  ones you follow
+                  {race.choices.filter((c) => c.onBallot).length} candidates on the ballot ·{" "}
+                  {race.followedSources} of {race.totalSources} saved endorsers followed
                 </p>
               )}
               {tally ? (

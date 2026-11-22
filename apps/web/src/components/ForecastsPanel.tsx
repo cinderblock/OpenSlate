@@ -52,46 +52,26 @@ export function ForecastsPanel({ subject }: ForecastsPanelProps) {
   return (
     <div className="card">
       <div className="card-title">
-        <strong>Forecast (market-implied)</strong>
-        {forecast && (
-          <span className="tag" title={`Kalshi event: ${forecast.eventId}`}>
-            {forecast.eventId}
-          </span>
-        )}
-        {forecast?.mutuallyExclusive === true && (
-          <span className="tag" title="Probabilities should sum to ~100%">
-            exclusive
-          </span>
-        )}
+        <strong>Prediction market odds</strong>
       </div>
 
-      {loading && !forecast && <p className="hint">Loading forecast…</p>}
+      {loading && !forecast && <p className="hint">Loading market odds…</p>}
 
-      {unavailable && <p className="hint">Kalshi isn't answering right now. Try again later.</p>}
+      {unavailable && <p className="hint">Market odds are temporarily unavailable.</p>}
 
       {!loading && !failed && !forecast && (
-        <p className="hint">
-          No Kalshi market matched. Tried{" "}
-          {lookup.eventIds.map((id, i) => (
-            <span key={id}>
-              {i > 0 && ", "}
-              <code className="key">{id}</code>
-            </span>
-          ))}
-          .
-        </p>
+        <p className="hint">No prediction market found for this race.</p>
       )}
 
       {forecast && <ForecastBody forecast={forecast} />}
 
       {!unavailable && (
         <p className="hint">
-          Forecast data via{" "}
+          Market-implied probabilities from{" "}
           <a href="https://kalshi.com" target="_blank" rel="noreferrer">
             Kalshi
           </a>{" "}
-          — these are <strong>market-implied probabilities</strong> from a regulated prediction
-          market, not polls. Subject to{" "}
+          (not a poll). Subject to{" "}
           <a href="https://kalshi.com/legal" target="_blank" rel="noreferrer">
             Kalshi's terms
           </a>

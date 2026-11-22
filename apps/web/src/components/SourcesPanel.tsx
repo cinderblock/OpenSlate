@@ -112,11 +112,9 @@ function groupBySource(slates: DecodedSlate[], follows: Follows): SourceGroup[] 
 /** Who signed a source's slates, as its row says it. */
 function sourceSigning(group: SourceGroup): string {
   const { source } = group;
-  if (source.secondhand)
-    return `reported by ${source.signerName ?? "a researcher"}, not signed by them`;
-  if (group.reported === 0) return "signed by them";
-  const report = group.slates.find((s) => s.source.secondhand)?.source.signerName ?? "a researcher";
-  return `signed by them, with ${group.reported} more from ${report}'s report of them`;
+  if (source.secondhand) return "from their public guide";
+  if (group.reported === 0) return "verified directly";
+  return `verified directly (+${group.reported} from public guide)`;
 }
 
 type AddTab = "catalog" | "paste";
@@ -203,47 +201,45 @@ export function SourcesPanel() {
 
   return (
     <section className="panel">
-      <h2>Sources</h2>
+      <h2>Endorsers</h2>
       <p className="hint">
-        The organizations and people whose endorsements you've imported. Sources you follow show on
-        My ballot. So do sources you disagree with, counted the other way: what they back counts
-        against it, and what they oppose counts for it. The rest stay imported so you can compare on
-        race pages. The number beside a source is how many times it counts for you: raise it for the
-        ones you trust most, 0 turns a source off, and below zero counts it the other way.
+        Choose which organizations, newspapers, and friends appear on My ballot. Follow groups you
+        trust, or mark ones you disagree with to count their picks the other way. Use the weight
+        number beside an endorser to give your favorites extra weight.
       </p>
 
-      {/* On one column, "Add endorsements" is below everything you already
+      {/* On one column, "Add endorsers" is below everything you already
           have; on a wide screen it's the column beside it, so no need. */}
       {isReady && groups.length > 0 && (
         <button type="button" className="sources-jump" onClick={showAdd}>
-          <UserPlus className="icon" /> Add endorsements <ArrowDown className="icon" />
+          <UserPlus className="icon" /> Add endorsers <ArrowDown className="icon" />
         </button>
       )}
 
       {isReady && groups.length > 0 && (
         <PageSearch
           search={search}
-          label="Search your sources"
-          placeholder="Search your sources by name, reporter, link or election…"
+          label="Search your endorsers"
+          placeholder="Search your saved endorsers by name, site, or election…"
         >
           {shown.length === 0
-            ? `None of your sources match “${search.query.trim()}”. The public catalog under Add endorsements has its own search.`
-            : matchCount(shown.length, groups.length, "sources", search.query)}
+            ? `None of your saved endorsers match “${search.query.trim()}”. Try searching the directory under Add endorsers.`
+            : matchCount(shown.length, groups.length, "endorsers", search.query)}
         </PageSearch>
       )}
 
       {/* Two columns on a wide screen once there's something imported: what you
-          have on the left, "Add endorsements" on the right. One column, in this
+          have on the left, "Add endorsers" on the right. One column, in this
           order, on a phone. */}
       <div className={isReady && groups.length > 0 ? "sources-layout" : undefined}>
         {isReady && ballots.length > 0 && (
           <div className="card sources-ballot">
             <h3>
-              <Landmark className="icon" /> Ballot data
+              <Landmark className="icon" /> Official candidate lists
             </h3>
             <p className="hint">
-              Official candidate lists. They aren't recommendations, so there's nothing to follow;
-              they give each race its whole field.
+              Official ballot lists from election offices so every race shows its full candidate
+              field.
             </p>
             <SourceList groups={ballots} />
           </div>
@@ -259,7 +255,7 @@ export function SourcesPanel() {
                 {search.searching
                   ? "None you follow match."
                   : disagreeing.length === 0
-                    ? "You aren't following anyone yet. Follow some from Add endorsements."
+                    ? "You aren't following anyone yet. Pick groups under Add endorsers."
                     : "You aren't following anyone to agree with yet."}
               </p>
             ) : (
@@ -274,7 +270,9 @@ export function SourcesPanel() {
                 <details className="disagree-mode-details">
                   <summary>
                     In two-way races:{" "}
-                    {disagreeMode === "side" ? "for the other side" : "against what they picked"}
+                    {disagreeMode === "side"
+                      ? "count for the other side"
+                      : "count against their pick"}
                   </summary>
                   <DisagreeModeSetting />
                 </details>
@@ -285,7 +283,7 @@ export function SourcesPanel() {
               <LazyDetails
                 key={String(search.searching)}
                 initiallyOpen={search.searching}
-                summary={`Imported but not followed (${notFollowing.length})`}
+                summary={`Saved for comparison only (${notFollowing.length})`}
               >
                 <SourceList groups={notFollowing} />
               </LazyDetails>
@@ -298,11 +296,11 @@ export function SourcesPanel() {
         {isReady && allFollowing.length > 0 && (
           <div className="card sources-spectrum">
             <h3>
-              <Scale className="icon" /> Left to right
+              <Scale className="icon" /> Political spectrum
             </h3>
             <p className="hint">
-              Where the sources you follow sit, by the side they took wherever the Democratic and
-              Republican parties split. Tap one for its counts.
+              Where your followed endorsers fall based on races where the Democratic and Republican
+              parties split. Tap an icon to see details.
             </p>
             <SpectrumStrip sources={allFollowing.map((g) => g.source)} />
           </div>
@@ -310,17 +308,17 @@ export function SourcesPanel() {
 
         <div className="sources-add">
           <h3 className="section-heading" id="add-endorsements" ref={addHeading} tabIndex={-1}>
-            <UserPlus className="icon" /> Add endorsements
+            <UserPlus className="icon" /> Add endorsers
           </h3>
           <p className="hint">
-            Follow more organizations from the public catalog, or add a slate someone shared with
-            you. Starting on a new election?{" "}
+            Follow organizations from the directory, or import a guide from a friend. Setting up a
+            new election?{" "}
             <Link to="/" search={{ setup: true }}>
-              Walk through setup again
+              Run guided setup
             </Link>
             .
           </p>
-          <div className="segmented" role="tablist" aria-label="Add endorsements from">
+          <div className="segmented" role="tablist" aria-label="Add endorsers from">
             <button
               type="button"
               role="tab"
@@ -328,7 +326,7 @@ export function SourcesPanel() {
               className={addTab === "catalog" ? "active" : ""}
               onClick={() => setAddTab("catalog")}
             >
-              <Library className="icon" /> Public catalog
+              <Library className="icon" /> Browse directory
             </button>
             <button
               type="button"
@@ -337,7 +335,7 @@ export function SourcesPanel() {
               className={addTab === "paste" ? "active" : ""}
               onClick={() => setAddTab("paste")}
             >
-              <Link2 className="icon" /> Link, file, QR or paste
+              <Link2 className="icon" /> Import a guide
             </button>
           </div>
           {addTab === "catalog" ? (
@@ -349,13 +347,14 @@ export function SourcesPanel() {
           )}
         </div>
 
-        <div className="sources-contacts">
+        <details className="card sources-contacts">
+          <summary>Saved contacts & nicknames</summary>
           <ContactsCard />
-        </div>
+        </details>
 
         {slates.length > 0 && (
           <details className="card sources-all">
-            <summary>All imported slates ({slates.length})</summary>
+            <summary>All saved endorsement files ({slates.length})</summary>
             <SlatesList />
           </details>
         )}
@@ -448,13 +447,13 @@ const SourceRow = memo(function SourceRow({ group }: { group: SourceGroup }) {
         <div className="hint">
           {group.elections.map(formatElectionDate).join(", ") || "no election date"} ·{" "}
           {group.positions > 0 || group.articles === 0
-            ? `${group.positions} ${group.ballot ? "ballot lines" : "positions"} · `
+            ? `${group.positions} ${group.ballot ? "ballot items" : "endorsements"} · `
             : ""}
           {group.articles > 0 &&
             `${group.articles} ${group.articles === 1 ? "article" : "articles"} · `}
           {sourceSigning(group)}
           {group.slates.some((s) => !s.valid) && (
-            <span className="warning"> · a slate failed verification</span>
+            <span className="warning"> · signature could not be verified</span>
           )}
         </div>
         <AdoptionNote slates={group.slates} />
@@ -467,9 +466,10 @@ const SourceRow = memo(function SourceRow({ group }: { group: SourceGroup }) {
           onChange={(next) => setStanding(source.id, next)}
         />
       )}
-      {!group.ballot && (
+      {!group.ballot && group.standing !== "off" && (
         <NumberField
-          aria-label={`How many times ${source.name} counts on My ballot`}
+          label="Weight"
+          aria-label={`Weight for ${source.name} on My ballot`}
           className="source-count"
           value={group.count}
           onChange={(next) => setCount(source.id, next)}
@@ -478,15 +478,15 @@ const SourceRow = memo(function SourceRow({ group }: { group: SourceGroup }) {
       {confirming ? (
         <span className="row">
           <button type="button" className="danger" onClick={remove}>
-            Remove {group.slates.length} slate{group.slates.length === 1 ? "" : "s"}
+            Remove
           </button>
           <button type="button" className="link" onClick={() => setConfirming(false)}>
-            cancel
+            Cancel
           </button>
         </span>
       ) : (
         <button type="button" className="link danger" onClick={() => setConfirming(true)}>
-          <Trash2 className="icon" /> remove
+          <Trash2 className="icon" /> Remove
         </button>
       )}
     </li>

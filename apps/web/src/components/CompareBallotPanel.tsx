@@ -33,10 +33,9 @@ import { Segmented } from "./ui/Segmented";
 const FIRST_ROWS = 5;
 
 const EVIDENCE_NOTE: Record<Evidence, string> = {
-  early:
-    "A first hint, no more: on this few races almost anyone can match by chance. It firms up as you mark more.",
-  building: "Taking shape. Rows marked “not sure yet” could still go either way.",
-  solid: "Enough races to read this with some confidence, though not as a precise score.",
+  early: "Just an early glimpse — mark a few more races for clearer patterns.",
+  building: "Taking shape. Endorsers labeled “not enough overlap” could still shift.",
+  solid: "Based on enough shared races to show meaningful patterns.",
 };
 
 const VERDICT: Record<Verdict, { label: string; icon: LucideIcon }> = {
@@ -108,8 +107,8 @@ export function CompareBallotPanel() {
     <section className="panel compare">
       <h2>Who agrees with you</h2>
       <p className="hint">
-        Your picks, compared with what endorsers said. It's worked out here in your browser:
-        everyone downloads the same public list, and your picks never leave this device.
+        See which organizations and voter guides align most closely with your ballot picks.
+        Calculated privately on your device — your picks never leave this browser.
       </p>
 
       <AllSlatesLoading state={catalog} />
@@ -117,8 +116,8 @@ export function CompareBallotPanel() {
       {marked === 0 ? (
         <div className="card">
           <p>
-            Nothing to compare yet. <Link to="/">Mark a few races on My ballot</Link> and they'll
-            line up here as you go.
+            Nothing to compare yet. <Link to="/">Pick a few races on My ballot</Link> and we'll show
+            which endorsers agree or disagree with you most.
           </p>
         </div>
       ) : (
@@ -128,19 +127,19 @@ export function CompareBallotPanel() {
               <strong>
                 Based on {marked} race{marked === 1 ? "" : "s"} you've marked
               </strong>
-              {matched < marked && `, ${matched} of them with an endorser to compare`}.{" "}
+              {matched < marked && ` (${matched} with endorsers to compare)`}.{" "}
               {EVIDENCE_NOTE[evidenceOf(matched)]}
             </p>
             {result?.scope === "imported" && (
               <p className="hint">
-                Only the sources you've imported
-                {catalog.status.state === "error" ? "." : " so far. Everyone else is on the way."}
+                Showing your saved endorsers
+                {catalog.status.state === "error" ? "." : " while the full directory loads…"}
               </p>
             )}
             {(catalog.all?.rejected ?? 0) > 0 && (
               <p className="hint">
-                {catalog.all?.rejected} catalog {catalog.all?.rejected === 1 ? "entry" : "entries"}{" "}
-                couldn't be used and {catalog.all?.rejected === 1 ? "is" : "are"} left out.
+                {catalog.all?.rejected} directory {catalog.all?.rejected === 1 ? "guide" : "guides"}{" "}
+                couldn't be verified and {catalog.all?.rejected === 1 ? "was" : "were"} skipped.
               </p>
             )}
             <div className="row compare-controls">
@@ -149,8 +148,8 @@ export function CompareBallotPanel() {
                 value={scope}
                 onChange={setScope}
                 options={[
-                  { id: "everyone", label: "Every endorser" },
-                  { id: "following", label: "Sources I follow" },
+                  { id: "everyone", label: "All endorsers" },
+                  { id: "following", label: "Endorsers I follow" },
                 ]}
               />
               <RecordLegend />
@@ -161,34 +160,34 @@ export function CompareBallotPanel() {
             <Group
               title="Most aligned"
               context={context}
-              hint="They agree with you more often than not. The surest come first, so a long record beats a short perfect one."
-              empty="Nobody yet."
+              hint="Endorsers who agree with your picks most often, ranked so longer track records come first."
+              empty="No clear matches yet."
               rows={groups?.aligned ?? []}
               clear={(a) => a.low > 0.5}
             />
             <Group
-              title="Most at odds"
+              title="Most opposed"
               context={context}
-              hint="They disagree with you more often than not. Handy too: following someone to disagree counts their picks the other way."
-              empty="Nobody yet."
+              hint="Endorsers who disagree with you most often. Tip: marking one as Disagree flips their picks on your ballot."
+              empty="No clear opposites yet."
               rows={groups?.opposed ?? []}
               clear={(a) => a.high < 0.5}
             />
             <Group
-              title="Split with you"
+              title="Mixed"
               context={context}
-              hint="They speak to plenty of your races and come out about even: a different line through the ballot from yours. Where they part ways is often the interesting bit."
-              empty="Nobody yet. It takes at least six races in common to call a record even."
+              hint="Agree with you about half the time — interesting to check where you differ."
+              empty="Nobody yet (requires at least 6 shared races)."
               rows={groups?.mixed ?? []}
             />
             <Group
-              title="Looking at other races"
+              title="Covers your undecided races"
               context={context}
-              hint="Active on your ballot, but on races you haven't marked. They haven't told you much about your picks; they may help with the races you've left."
+              hint="Active on races you haven't picked yet — helpful if you're looking for guidance on the rest of your ballot."
               empty={
                 matched < ELSEWHERE_MIN_MARKS
-                  ? "Too early to say: mark a few more races first."
-                  : "Nobody: everyone active here also speaks to what you've marked."
+                  ? "Mark a few more races first to see suggestions here."
+                  : "Everyone active on your ballot already overlaps with your picks."
               }
               rows={groups?.elsewhere ?? []}
               line={elsewhereLine}
@@ -290,7 +289,7 @@ function Row({
       <div className="compare-row-body">
         <div className="compare-row-head">
           <strong>{source.name}</strong>
-          {unsure && <span className="tag tag-inline">not sure yet</span>}
+          {unsure && <span className="tag tag-inline">limited overlap</span>}
         </div>
         {showBar && <RecordBar agree={row.agree} partly={row.partly} differ={row.differ} />}
         <div className="compare-line">{line}</div>
@@ -466,48 +465,36 @@ function FollowControl({ alignment, context }: { alignment: Alignment; context: 
 function HowItsWorkedOut() {
   return (
     <details className="card compare-method">
-      <summary>How this is worked out</summary>
+      <summary>How alignment is calculated</summary>
       <ul>
         <li>
-          <strong>Every race counts once</strong>, and you see the count: “agreed on 12 of 14” is
-          something you can check yourself under See the races.
+          <strong>Every race counts once.</strong> Expand “See the races” under any endorser to see
+          exactly where you matched or differed.
         </li>
         <li>
-          <strong>Two picks only clash if they can't both go on one ballot.</strong> Picking A when
-          they endorse B is a disagreement in a vote-for-one race. In a vote-for-three it isn't:
-          both fit, so it isn't counted either way. Filling the seats with different names is.
+          <strong>Multi-seat races:</strong> Two picks only count as a disagreement if they can't
+          both fit on your ballot (for example, picking different candidates in a vote-for-one
+          race).
         </li>
         <li>
-          <strong>Yes or no:</strong> a “No on X” and an opposition to “Yes on X” are the same side.
+          <strong>Ranked-choice races:</strong> Matching first choices count as agreement; ranking
+          the same candidates in a different order counts as partial agreement.
         </li>
         <li>
-          <strong>Ranked-choice races</strong> compare first choices. Sharing a first choice is
-          agreement, ranking the same names in another order is half, and no names in common is a
-          disagreement.
+          <strong>Neutral and Maybe:</strong> Neutral or “no position” entries aren't counted
+          against you. Your “Maybe” marks carry half weight until you finalize them.
         </li>
         <li>
-          <strong>Neutral or abstaining isn't disagreeing.</strong> Those are listed, not counted.
+          <strong>Consistent track records rank higher.</strong> An endorser who agrees with you on
+          18 of 20 races ranks above one who agrees on 2 of 2.
         </li>
         <li>
-          <strong>Your Maybes count half</strong>, because you haven't decided. So does a clash in a
-          race where no official list says how many seats there are, since the app has to guess. A
-          Maybe beside a pick is a backup, and doesn't count at all.
+          <strong>Duplicate guides are grouped.</strong> Organizations with identical picks on your
+          races are grouped onto one row so the list stays scannable.
         </li>
         <li>
-          <strong>The order is cautious.</strong> Rows rank by the worst their record could
-          plausibly be (a Wilson bound), so 36 of 40 beats 2 of 2. It's for ordering, not a
-          probability: an endorser's picks aren't independent coin tosses.
-        </li>
-        <li>
-          <strong>Republished lists are one opinion.</strong> A group that mostly repeats another's
-          list sits under it, and groups with the same picks on your races share a row. That says
-          they picked the same names, not that one copied the other.
-        </li>
-        <li>
-          <ShieldCheck className="icon" aria-hidden="true" /> Each catalog entry is a{" "}
-          <strong>secondhand report</strong>: a researcher's signed record of what the group
-          published, not something the group signed. Official candidate lists aren't endorsers, so
-          they're left out.
+          <ShieldCheck className="icon" aria-hidden="true" /> Public directory entries are collected
+          from each organization's published endorsements (unless marked verified directly).
         </li>
       </ul>
     </details>

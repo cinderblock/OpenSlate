@@ -36,7 +36,7 @@ export function ContactsCard() {
   function addContact() {
     const key = newContactKey.trim();
     if (!isPublicKey(key)) {
-      setContactError("That isn't a valid Ed25519 public key.");
+      setContactError("That doesn't look like a valid signing ID.");
       return;
     }
     upsertKnownIdentity(key, {
@@ -60,20 +60,18 @@ export function ContactsCard() {
   }, [knownIdentities, contactSearch]);
 
   return (
-    <div className="card">
-      <h3>People’s keys</h3>
+    <div className="contacts-inner">
       <p className="hint">
-        Public keys of people and groups whose slates you import, added automatically. Local
-        nicknames help you recognize them but are never shared. You cannot edit their endorsements —
-        those are signed by them.
+        People and groups whose guides you've imported. Add private nicknames or notes here to help
+        you recognize them — these stay on your device and are never shared.
       </p>
       <SearchField
-        placeholder={`search ${knownIdentities.length} contact(s) by name, key, or notes…`}
+        placeholder={`Search ${knownIdentities.length} saved contact${knownIdentities.length === 1 ? "" : "s"}…`}
         value={contactSearch}
         onChange={setContactSearch}
       />
       {filteredContacts.length === 0 ? (
-        <p className="hint">{contactSearch ? "No matches." : "No contacts yet."}</p>
+        <p className="hint">{contactSearch ? "No matching contacts." : "No saved contacts yet."}</p>
       ) : (
         <ul className="identity-list">
           {filteredContacts.map((contact) => (
@@ -82,12 +80,12 @@ export function ContactsCard() {
         </ul>
       )}
       <details>
-        <summary>+ Add public identity manually</summary>
+        <summary>+ Add a person or group by ID</summary>
         <div className="grid">
-          <PublicKeyField label="Public key" value={newContactKey} onChange={setNewContactKey} />
+          <PublicKeyField label="Signing ID" value={newContactKey} onChange={setNewContactKey} />
           <TextField
             label="Nickname (optional)"
-            placeholder="e.g. neighbor"
+            placeholder="e.g. Alex from book club"
             value={newContactName}
             onChange={setNewContactName}
           />
@@ -96,7 +94,7 @@ export function ContactsCard() {
           <button type="button" onClick={addContact}>
             Add contact
           </button>
-          <ScanQrButton onScan={handleContactScan} label="Scan QR contact" />
+          <ScanQrButton onScan={handleContactScan} label="Scan contact QR" />
         </div>
         {contactError && <p className="error">{contactError}</p>}
       </details>
@@ -133,12 +131,12 @@ function ContactRow({ contact }: { contact: KnownIdentity }) {
             onBlur={saveName}
           />
           <code className="key">{shortKey(contact.publicKey)}</code>
-          <span className="tag">{contact.source}</span>
+          <span className="tag">{contact.source === "from-slate" ? "from guide" : "added"}</span>
         </div>
         <TextField
           quiet
           aria-label="Private notes"
-          placeholder="private notes (never shared)"
+          placeholder="Private note (never shared)"
           value={notes}
           onChange={setNotes}
           onBlur={saveNotes}
@@ -149,7 +147,7 @@ function ContactRow({ contact }: { contact: KnownIdentity }) {
         className="link danger"
         onClick={() => removeKnownIdentity(contact.publicKey)}
       >
-        remove
+        Remove
       </button>
     </li>
   );

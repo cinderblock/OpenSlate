@@ -107,36 +107,34 @@ export function FriendsGuideCard() {
 
   return (
     <div className="card">
-      <h3>Have a friend's voter guide?</h3>
+      <h3>Import a friend's voter guide (PDF, doc, or photo)</h3>
       <p className="hint">
-        A spreadsheet, PDF, doc or photo isn't a slate yet, but any AI, such as ChatGPT, Claude or
-        Gemini, can read it for you.
+        Got a spreadsheet, Google Doc, PDF, or photo from a friend? Any AI assistant (ChatGPT,
+        Claude, Gemini) can convert it for your ballot in two quick steps.
       </p>
       {!isAreaSet(area) || !election ? (
         <p className="hint">
-          First <Link to="/">set up My ballot</Link> with where you vote: the message for the chat
-          holds your ballot, so it can match the guide to your races.
+          First <Link to="/">set where you vote on My ballot</Link> so we can match your friend's
+          picks to the exact races on your ballot.
         </p>
       ) : (
         <>
           <p className="hint">
-            <strong>1.</strong> Copy this message, which holds your {formatElectionDate(election)}{" "}
-            ballot, and send it to the chat with the guide. Whatever you share goes to that service,
-            not to OpenSlate.
+            <strong>Step 1.</strong> Copy this prompt (it includes your{" "}
+            {formatElectionDate(election)} ballot races) and send it to your AI chat along with your
+            friend's guide.
           </p>
           <div className="row">
             <button type="button" onClick={copyChatMessage}>
-              {copied ? "Copied!" : "Copy message for the chat"}
+              {copied ? "Copied!" : "Copy prompt for AI chat"}
             </button>
           </div>
           <p className="hint">
-            <strong>2.</strong> Paste its reply here, and check the picks against the guide before
-            you add them: this is the chat's reading of it. You sign the result as your report of
-            what the guide says. Your friend doesn't sign anything, and it stays here unless you
-            share it.
+            <strong>Step 2.</strong> Paste the reply below and double-check the picks before adding
+            them. Everything stays private on your device unless you choose to share it.
           </p>
           <TextArea
-            label="The chat's reply"
+            label="Paste the AI chat reply"
             rows={4}
             maxRows={10}
             value={reply}

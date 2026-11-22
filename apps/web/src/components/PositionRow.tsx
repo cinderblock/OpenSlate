@@ -43,23 +43,21 @@ export function PositionRow({
           <strong>{position.source.name}</strong>
         )}
         {position.standing === "off" && !everySlate && (
-          <span className="tag tag-inline">not followed, not on My ballot</span>
+          <span className="tag tag-inline">not followed</span>
         )}
         {position.standing === "follow" && everySlate && (
-          <span className="tag tag-inline">you follow</span>
+          <span className="tag tag-inline">following</span>
         )}
         {position.times !== undefined && (
-          <span className="tag tag-inline">you count this ×{position.times}</span>
+          <span className="tag tag-inline">weight ×{position.times}</span>
         )}
         {position.standing === "disagree" && (
-          <span className="tag tag-inline tag-disagree">
-            you disagree: counts the other way on My ballot
-          </span>
+          <span className="tag tag-inline tag-disagree">you disagree (counted opposite)</span>
         )}
         {position.source.secondhand && (
           <span className="hint">
             {" "}
-            · reported by {position.source.signerName ?? "a researcher"}, not signed by them
+            · from their public guide (collected by {position.source.signerName ?? "a contributor"})
           </span>
         )}
         <LeanMeter sourceId={position.source.id} name={position.source.name} withWord />
