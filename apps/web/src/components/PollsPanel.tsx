@@ -101,9 +101,7 @@ export function PollsPanel({ subject }: PollsPanelProps) {
 
 function EmptyPolls({ tracked }: { tracked: boolean }) {
   if (!tracked) {
-    return (
-      <p className="hint">Public polling isn't typically tracked for local races of this type.</p>
-    );
+    return <p className="hint">VoteHub doesn't track polls for this race.</p>;
   }
   return (
     <p className="hint">

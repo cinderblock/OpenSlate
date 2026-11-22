@@ -113,8 +113,8 @@ function groupBySource(slates: DecodedSlate[], follows: Follows): SourceGroup[] 
 function sourceSigning(group: SourceGroup): string {
   const { source } = group;
   if (source.secondhand) return "from their public guide";
-  if (group.reported === 0) return "verified directly";
-  return `verified directly (+${group.reported} from public guide)`;
+  if (group.reported === 0) return "signed by them";
+  return `signed by them (+${group.reported} from public guide)`;
 }
 
 type AddTab = "catalog" | "paste";

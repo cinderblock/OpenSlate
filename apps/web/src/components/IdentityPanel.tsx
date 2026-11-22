@@ -88,7 +88,7 @@ export function IdentityPanel() {
 
   return (
     <section className="panel">
-      <h2>My publishing profile</h2>
+      <h2>Publishing profiles</h2>
       <p className="hint">
         Profiles let you sign voter guides so readers know they're authentic. Your signing key stays
         on this device — save a password-protected backup file so you never lose access.

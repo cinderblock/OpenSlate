@@ -200,7 +200,7 @@ export function FeedbackDialog() {
               <>
                 <p className="hint">
                   Only the OpenSlate team sees this. We include which page you were on (never your
-                  picks or ballot details), the app version, and your browser type.
+                  picks or ballot details), the app version, and your browser type and country.
                 </p>
 
                 <TextField

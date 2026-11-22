@@ -32,6 +32,12 @@ const whenFmt = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
   timeZoneName: "short",
 });
+const utcFmt = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+  hourCycle: "h23",
+});
 
 export function StateLivePanel({ region }: { region: string }) {
   const found = feedOfRegion(region);
@@ -60,7 +66,13 @@ function Panel({ region, code }: { region: string; code: string }) {
       <h2>Live count: {name}</h2>
       <p className="hint">
         Live results from {feed.office}, refreshed automatically every minute.
-        {results?.updated !== undefined && <> Last published {whenFmt.format(results.updated)}.</>}
+        {results?.updated !== undefined && (
+          <>
+            {" "}
+            Last published {whenFmt.format(results.updated)}{" "}
+            <span className="hint">({utcFmt.format(results.updated)}Z)</span>.
+          </>
+        )}
         {results?.official === true ? " Marked official." : " Unofficial until certified."}
       </p>
 

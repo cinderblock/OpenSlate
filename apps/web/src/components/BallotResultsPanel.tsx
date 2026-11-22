@@ -435,7 +435,8 @@ function SourceLine({ standing }: { standing: Standing }) {
           {" · updated "}
           <time dateTime={d.toISOString()}>
             {new Date().toDateString() === d.toDateString() ? "" : `${dayFmt.format(d)}, `}
-            {clockFmt.format(d)}
+            {clockFmt.format(d)}{" "}
+            <small className="live-utc">({d.toISOString().slice(11, 16)}Z)</small>
           </time>
         </>
       )}

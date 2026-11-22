@@ -78,7 +78,7 @@ const MODES: Record<
     home: "/publish",
     nav: [
       { to: "/publish", label: "Write a guide", icon: SquarePen },
-      { to: "/publish/identities", label: "My profile", icon: KeyRound },
+      { to: "/publish/identities", label: "Profiles", icon: KeyRound },
       { to: "/publish/verify", label: "Verify", icon: ShieldCheck },
       { to: "/publish/elections", label: "Elections", icon: CalendarDays },
       { to: "/publish/viewer", label: "Inspector", icon: Eye },

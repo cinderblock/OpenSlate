@@ -472,29 +472,40 @@ function HowItsWorkedOut() {
           exactly where you matched or differed.
         </li>
         <li>
-          <strong>Multi-seat races:</strong> Two picks only count as a disagreement if they can't
-          both fit on your ballot (for example, picking different candidates in a vote-for-one
-          race).
+          <strong>Multi-seat races:</strong> Two picks only clash if they can't both go on one
+          ballot. Picking A when they endorse B is a disagreement in a vote-for-one race; in a
+          vote-for-three race both fit, so it isn't counted either way (filling the seats with
+          different names is).
         </li>
         <li>
-          <strong>Ranked-choice races:</strong> Matching first choices count as agreement; ranking
-          the same candidates in a different order counts as partial agreement.
+          <strong>Yes or no:</strong> Picking “No on X” and opposing “Yes on X” count as the same
+          side.
         </li>
         <li>
-          <strong>Neutral and Maybe:</strong> Neutral or “no position” entries aren't counted
-          against you. Your “Maybe” marks carry half weight until you finalize them.
+          <strong>Ranked-choice races:</strong> Matching first choices count as agreement, ranking
+          the same candidates in a different order counts half, and no candidates in common counts
+          as a disagreement.
+        </li>
+        <li>
+          <strong>Neutral, Maybe, and unknown seats:</strong> Neutral or “no position” entries
+          aren't counted against you. Your “Maybe” marks count half until you finalize them (a Maybe
+          beside a pick is a backup and doesn't count). A clash in a race where no official list
+          says how many seats there are also counts half.
         </li>
         <li>
           <strong>Consistent track records rank higher.</strong> An endorser who agrees with you on
           18 of 20 races ranks above one who agrees on 2 of 2.
         </li>
         <li>
-          <strong>Duplicate guides are grouped.</strong> Organizations with identical picks on your
-          races are grouped onto one row so the list stays scannable.
+          <strong>Republished and matching lists are grouped.</strong> A group that mostly repeats
+          another's list sits under it, and groups with the same picks on your races share a row.
+          That only says they picked the same names, not that one copied the other.
         </li>
         <li>
           <ShieldCheck className="icon" aria-hidden="true" /> Public directory entries are collected
-          from each organization's published endorsements (unless marked verified directly).
+          from each organization's published endorsements (unless marked{" "}
+          <strong>signed by them</strong>). Official candidate lists aren't endorsers, so they're
+          left out.
         </li>
       </ul>
     </details>

@@ -264,7 +264,7 @@ export function CatalogBrowser() {
       <p className="hint">
         Most entries are collected from each organization's public endorsement page, with a link to
         the original source. Organizations that publish directly are marked{" "}
-        <strong>verified directly</strong>.{" "}
+        <strong>signed by them</strong>.{" "}
         <a href={SUBMIT_GUIDE} target="_blank" rel="noreferrer">
           Submit your organization's guide
         </a>
@@ -451,9 +451,14 @@ const CatalogRow = memo(function CatalogRow({
             : `${entry.positions} ${ballot ? "candidates" : "endorsements"}`}
           {adoptedCount(entry) > 0 && ` + ${adoptedCount(entry)} adopted`} ·{" "}
           {firsthand ? (
-            <strong>verified directly</strong>
+            <strong>signed by them</strong>
           ) : (
-            `from public guide (${formatLocalDate(entry.attribution?.retrieved_at ?? "")})`
+            <>
+              collected by {entry.issuer.name ?? "a researcher"}
+              {entry.attribution?.retrieved_at
+                ? ` (${formatLocalDate(entry.attribution.retrieved_at)})`
+                : ""}
+            </>
           )}
           {catalogEntryEvidenceUrl(entry, catalogUrl) && (
             <>

@@ -46,7 +46,12 @@ export function RaceOrderNote({ race, print }: { race: Race; print?: boolean }) 
         </p>
       );
     case "likely":
-      return <p className="race-order hint no-print">Estimated ballot order. {fix("Reorder")}</p>;
+      return (
+        <p className="race-order hint no-print">
+          Estimated ballot order{race.orderNote ? `: ${lowerFirst(race.orderNote)}` : "."}{" "}
+          {fix("Reorder")}
+        </p>
+      );
     case "yours":
       return (
         <p className="race-order hint no-print">
@@ -59,6 +64,10 @@ export function RaceOrderNote({ race, print }: { race: Race; print?: boolean }) 
     default:
       return <p className="race-order hint no-print">{fix("Different order on your ballot?")}</p>;
   }
+}
+
+function lowerFirst(text: string | undefined): string {
+  return text ? text.charAt(0).toLowerCase() + text.slice(1) : "";
 }
 
 /**

@@ -60,7 +60,7 @@ import { TextField } from "./ui/TextField";
 type Method = "map" | "location" | "address";
 
 const METHODS: Array<{ id: Method; title: string; privacy: string }> = [
-  { id: "address", title: "Enter my address", privacy: "Quickest · works in all 50 states" },
+  { id: "address", title: "Enter my address", privacy: "Sent to a lookup service" },
   { id: "map", title: "Pick on a map", privacy: "Private · stays on this device" },
   { id: "location", title: "Use my location", privacy: "Private · stays on this device" },
 ];
@@ -661,12 +661,16 @@ function AddressPanel({
           onClick={() => void lookUp()}
           disabled={busy || !draft.trim()}
         >
-          {busy ? "Looking up…" : "Find my districts"}
+          {busy
+            ? "Looking up…"
+            : allowed
+              ? "Find my districts"
+              : `Allow ${info.name} and find my districts`}
         </button>
       </div>
       <p className="hint">
-        Sent once to <strong>{info.name}</strong> to match your voting districts — never stored or
-        logged by OpenSlate.{" "}
+        Sent to <strong>{info.recipient}</strong>. Your address is saved on this device for next
+        time.{" "}
         <a href={info.policyUrl} target="_blank" rel="noreferrer">
           Privacy policy
         </a>
@@ -688,9 +692,7 @@ function AddressPanel({
             onChange={setService}
             options={services.map((key) => ({ id: key, label: ONLINE_LOOKUPS[key].name }))}
           />
-          <p className="hint">
-            {info.how} Sent to {info.recipient}.
-          </p>
+          <p className="hint">{info.how}</p>
           {service === "osm" && (
             <p className="hint">
               Search by{" "}

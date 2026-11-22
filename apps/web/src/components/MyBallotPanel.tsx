@@ -650,7 +650,6 @@ export function MyBallotPanel() {
         </button>
         <button
           type="button"
-          className="primary"
           aria-expanded={printOptions}
           onClick={() => setPrintOptions((v) => !v)}
           disabled={races.length === 0}
@@ -1412,7 +1411,8 @@ function FocusRace({
       </section>
       <p className="hint focus-keys">
         Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> pick · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>9</kbd> rule
-        out · <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>Esc</kbd> back to all races
+        out (not on yes/no questions) · <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>Esc</kbd>{" "}
+        back to all races
       </p>
     </div>
   );
@@ -1653,7 +1653,7 @@ function fieldHint(race: Race): string | null {
       ),
     );
     const covered = field.filter((c) => named.has(c.choice)).length;
-    return `${covered} of ${field.length} candidates endorsed`;
+    return `${covered} of ${field.length} candidates mentioned`;
   }
   return "official candidate list not loaded yet";
 }
