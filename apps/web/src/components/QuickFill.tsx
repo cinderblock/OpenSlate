@@ -29,7 +29,7 @@ interface Applied {
 const DID: Array<[Stance, string]> = [
   ["endorse", "picked"],
   ["lean_for", "marked Maybe"],
-  ["oppose", "marked Against"],
+  ["oppose", "ruled out"],
 ];
 
 const STANDING_NOTE: Record<Standing, string> = {
@@ -144,19 +144,19 @@ export function QuickFill({
             <strong>Quick fill</strong>
             <span className="grow" />
             <button type="button" className="link" onClick={onClose}>
-              close
+              Close
             </button>
           </div>
           <p className="hint">
-            Mark many races at once. Only fills choices you haven't marked yet, never adds a second
-            pick to a race, and can be undone.
+            Pre-fill undecided races in one click. Never overwrites picks you've already made, and
+            you can always undo.
           </p>
 
           <h4>By party</h4>
           {parties.length === 0 ? (
             <p className="hint">
-              Party comes from the official candidate list, and none is imported for these races.
-              Add your Secretary of State's list in <Link to="/sources">Sources</Link>.
+              Party labels come from the official candidate list, which isn't loaded for these
+              races. Add it under <Link to="/sources">Endorsers</Link>.
             </p>
           ) : (
             <ul className="quick-fill-parties">
@@ -167,7 +167,7 @@ export function QuickFill({
                   </span>
                   <button
                     type="button"
-                    title={`Pick each race's ${party} candidate. Where there are several, mark them Maybe.`}
+                    title={`Pick each race's ${party} candidate. If a race has several, mark them Maybe.`}
                     onClick={() =>
                       apply(partyFill(races, draft.rows, election, party, "pick"), "party")
                     }
@@ -176,30 +176,30 @@ export function QuickFill({
                   </button>
                   <button
                     type="button"
-                    title={`Mark every ${party} candidate Against`}
+                    title={`Rule out every ${party} candidate`}
                     onClick={() =>
                       apply(partyFill(races, draft.rows, election, party, "against"), "party")
                     }
                   >
-                    Against all
+                    Rule out all
                   </button>
                 </li>
               ))}
             </ul>
           )}
 
-          <h4>By source</h4>
+          <h4>By endorser</h4>
           {sources.length === 0 ? (
             <p className="hint">
-              No source has recommendations for these races. Add one in{" "}
-              <Link to="/sources">Sources</Link>.
+              No endorsers have recommendations for these races yet. Follow some under{" "}
+              <Link to="/sources">Endorsers</Link>.
             </p>
           ) : (
             <>
               <div className="row quick-fill-source">
                 <ComboBox
-                  label="Source"
-                  placeholder="Pick a source…"
+                  label="Endorser"
+                  placeholder="Choose an endorser…"
                   value={sourceId}
                   onChange={setSourceId}
                   options={sources.map((s) => ({
@@ -216,7 +216,7 @@ export function QuickFill({
                     apply(sourceFill(races, draft.rows, election, source.id, "agree"), "source")
                   }
                 >
-                  Agree with all
+                  Match their picks
                 </button>
                 <button
                   type="button"
@@ -226,14 +226,12 @@ export function QuickFill({
                     apply(sourceFill(races, draft.rows, election, source.id, "against"), "source")
                   }
                 >
-                  Go against all
+                  Vote opposite
                 </button>
               </div>
               <p className="hint">
-                In two-way races and Yes/No measures, going against a source picks the other side.
-                Elsewhere it marks the source's picks Against. Lists you don't follow work too: add
-                any list in <Link to="/sources">Sources</Link> (unfollow it there if you don't want
-                it beside your picks).
+                In two-way races and Yes/No measures, voting opposite picks the other side. In
+                multi-candidate races, it rules out their pick.
               </p>
             </>
           )}

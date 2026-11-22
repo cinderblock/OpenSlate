@@ -213,14 +213,14 @@ export function sourcesVerdict(race: Race): string {
     .sort((a, b) => b.support - a.support);
   if (!top) return "";
   const name = top.choice || "for";
-  if (!next) return `your sources agree: ${name}`;
+  if (!next) return `Endorsers agree: ${name}`;
   const oneWinner = isYesNo(race) || ranksFor(race) !== undefined || voteFor(race) === 1;
   const weighted = race.choices.some((c) =>
     c.positions.some((p) => p.times !== undefined && positionTone(p) !== "neutral"),
   );
   return oneWinner && weighted && top.support > next.support
-    ? `your sources split, leaning ${name}`
-    : "your sources split";
+    ? `Endorsers lean toward ${name}`
+    : "Endorsers are split";
 }
 
 const NUMBER_WORDS = [

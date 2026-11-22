@@ -82,10 +82,10 @@ export function RankedChoices({
               </Button>
               <span>
                 {order.length === 0
-                  ? "Not ranked yet: tap a bubble, or drag names above this line in the order you'd pick them"
+                  ? "Tap a bubble or drag candidates above this line to rank them"
                   : unranked.length > 0
-                    ? "Not ranked"
-                    : "Everyone is ranked"}
+                    ? "Unranked"
+                    : "All candidates ranked"}
               </span>
             </GridListItem>
           );

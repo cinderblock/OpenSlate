@@ -148,17 +148,17 @@ type StatusFilter = "all" | RaceStatus;
 /** The status filter's segments, in working order. */
 const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
   { id: "all", label: "All" },
-  { id: "todo", label: "To do" },
+  { id: "todo", label: "Undecided" },
   { id: "maybe", label: "Maybe" },
   { id: "picked", label: "Picked" },
-  { id: "against", label: "Against all" },
+  { id: "against", label: "Ruled out" },
 ];
 
 const STATUS_LABEL: Record<RaceStatus, string> = {
-  todo: "To do",
+  todo: "Undecided",
   maybe: "Maybe",
   picked: "Picked",
-  against: "Against all",
+  against: "Ruled out",
 };
 
 export function MyBallotPanel() {
@@ -589,7 +589,7 @@ export function MyBallotPanel() {
     return (
       <section className="panel">
         <h2>My ballot</h2>
-        <p className="hint">Your sources are on their way. Races show up here as they arrive.</p>
+        <p className="hint">Loading your endorsers… Your races will appear here as they arrive.</p>
       </section>
     );
   }
@@ -615,7 +615,7 @@ export function MyBallotPanel() {
           options={electionOptions(elections, today)}
         />
         <div className="ballot-area">
-          <span className="ballot-area-label">Where you vote</span>
+          <span className="ballot-area-label">Voting in</span>
           <button
             type="button"
             className="link"
@@ -623,15 +623,14 @@ export function MyBallotPanel() {
             onClick={() => setEditingArea((v) => !v)}
           >
             <MapPin className="icon" />{" "}
-            {isAreaSet(area) ? describeArea(area) : "Everywhere (set your area)"}{" "}
+            {isAreaSet(area) ? describeArea(area) : "All areas (set your location)"}{" "}
             <Pencil className="icon" />
           </button>
         </div>
         <span className="grow" />
-        {/* The way back to adding more once setup's done: Sources is
-            where it happens, but "Sources" alone doesn't say so. */}
+        {/* The way back to adding more once setup's done. */}
         <Link to="/sources" search={{ add: true }} className="button-link">
-          <UserPlus className="icon" /> Add endorsements
+          <UserPlus className="icon" /> Add endorsers
         </Link>
         <button
           type="button"
@@ -651,16 +650,17 @@ export function MyBallotPanel() {
         </button>
         <button
           type="button"
+          className="primary"
           aria-expanded={printOptions}
           onClick={() => setPrintOptions((v) => !v)}
           disabled={races.length === 0}
         >
-          <Printer className="icon" /> Print
+          <Printer className="icon" /> Print ballot
         </button>
         {/* Once the polls open: the marks next to the count, race by race. */}
         {election && election <= today && decided > 0 && (
           <Link to="/results/my-ballot" className="button-link">
-            <ChartColumn className="icon" /> How it's going
+            <ChartColumn className="icon" /> Check results
           </Link>
         )}
       </div>
@@ -668,8 +668,8 @@ export function MyBallotPanel() {
       {collated.length > 0 && (
         <PageSearch
           search={search}
-          label="Search the ballot"
-          placeholder="Search races, candidates, measures, endorsers…"
+          label="Search your ballot"
+          placeholder="Search races, candidates, measures, or endorsers…"
         >
           {found === 0
             ? `Nothing ${filter === "all" ? "on this ballot" : `in ${STATUS_LABEL[filter]}`} matches “${search.query.trim()}”.`
@@ -725,8 +725,7 @@ export function MyBallotPanel() {
       {exporting && (
         <div className="card no-print">
           <p className="hint">
-            This ballot as a file: every race listed here with its field, who backs whom, and your
-            picks and statements.
+            Download a copy of your ballot, your picks, and your endorsers' recommendations.
           </p>
           <div className="row export-options">
             <Checkbox isSelected={exportNotes} onChange={setExportNotes}>
@@ -739,7 +738,7 @@ export function MyBallotPanel() {
               <Download className="icon" /> Download CSV
             </button>
             <button type="button" className="link" onClick={() => setExporting(false)}>
-              close
+              Close
             </button>
           </div>
         </div>
@@ -748,10 +747,8 @@ export function MyBallotPanel() {
       {printOptions && (
         <div className="card no-print print-options">
           <p className="hint">
-            Prints like the real ballot: every choice with a bubble, filled where you picked, and
-            beside it how many of the sources you follow back it, in the order your ballot prints
-            them. With “Only races I've marked”, the rest print as one line saying skipped, so you
-            can see nothing went missing. Take it with you to fill in your ballot.
+            Print a cheat sheet formatted like your paper ballot to take to the polls or copy onto
+            your mail-in ballot.
           </p>
           <div className="row export-options">
             <Segmented
@@ -767,10 +764,10 @@ export function MyBallotPanel() {
               Include my private notes
             </Checkbox>
             <Checkbox isSelected={printBothSides} onChange={setPrintBothSides}>
-              Both sides of the sheet
+              Fit onto both sides (2 pages)
             </Checkbox>
             <Checkbox isSelected={printCounts} onChange={setPrintCounts}>
-              Show source counts
+              Show endorser counts
             </Checkbox>
             <Checkbox isSelected={printColor} onChange={setPrintColor}>
               Print in color
@@ -778,7 +775,7 @@ export function MyBallotPanel() {
           </div>
           <p className="print-fit" aria-live="polite">
             {printSections.length === 0
-              ? "Nothing to print yet: mark a race, or print the whole ballot."
+              ? "Nothing to print yet — mark a race, or switch to Whole ballot."
               : fit && printFitText(fit, printPages, isAreaSet(area))}
           </p>
           <div className="row">
@@ -791,7 +788,7 @@ export function MyBallotPanel() {
               <Printer className="icon" /> Print
             </button>
             <button type="button" className="link" onClick={() => setPrintOptions(false)}>
-              close
+              Close
             </button>
           </div>
         </div>
@@ -828,15 +825,15 @@ export function MyBallotPanel() {
         </ProgressBar>
         <span>
           <Link to="/sources">
-            <strong>{followedCount}</strong> of {sourceIds.size} sources followed
-            {disagreeCount > 0 && ` (${disagreeCount} to disagree)`}
+            <strong>{followedCount}</strong> endorser{followedCount === 1 ? "" : "s"} followed
+            {disagreeCount > 0 && ` · ${disagreeCount} disagreed`}
           </Link>
         </span>
         <Switch isSelected={showUnfollowed} onChange={setShowUnfollowed}>
-          Include races only unfollowed sources cover
+          Show races without followed endorsers
         </Switch>
         <a href={VOTE411.href} target="_blank" rel="noreferrer">
-          Your ballot by address on {VOTE411.label} ↗
+          Check your ballot on {VOTE411.label} ↗
         </a>
       </div>
 
@@ -847,7 +844,7 @@ export function MyBallotPanel() {
       {races.length > 0 && (
         <div className="triage-filter no-print">
           <Segmented
-            aria-label="Show races"
+            aria-label="Filter races by status"
             value={filter}
             onChange={setFilter}
             options={STATUS_FILTERS.map(({ id, label }) => ({
@@ -861,7 +858,7 @@ export function MyBallotPanel() {
           />
           {doneHere > 0 && !focusing && (
             <button type="button" className="link" onClick={() => setTouched(new Set())}>
-              Clear {doneHere} done
+              Hide {doneHere} completed
             </button>
           )}
           <span className="grow" />
@@ -872,11 +869,11 @@ export function MyBallotPanel() {
           >
             {focusing ? (
               <>
-                <List className="icon" /> Show the whole list
+                <List className="icon" /> Show all races
               </>
             ) : (
               <>
-                <Focus className="icon" /> One at a time
+                <Focus className="icon" /> Step through one by one
               </>
             )}
           </button>
@@ -886,14 +883,14 @@ export function MyBallotPanel() {
       {filter === "todo" && counts.todo === 0 && races.length > 0 && (
         <div className="card ballot-zero no-print">
           <h3>
-            <PartyPopper className="icon" /> Ballot zero
+            <PartyPopper className="icon" /> All races decided!
           </h3>
           <p>
-            Every race has a decision
-            {counts.maybe > 0 ? `, except ${counts.maybe} you're still on the fence about` : ""}.{" "}
+            You've made a choice on every race
+            {counts.maybe > 0 ? `, with ${counts.maybe} still marked Maybe` : ""}.{" "}
             {counts.maybe > 0 ? (
               <button type="button" className="link" onClick={() => setFilter("maybe")}>
-                Settle the maybes
+                Review your Maybes
               </button>
             ) : (
               counts.picked > 0 && (
@@ -909,11 +906,11 @@ export function MyBallotPanel() {
       {summary && summary.followedSources === 0 && !showUnfollowed && (
         <div className="card">
           <p>
-            None of the sources you follow cover this election.{" "}
+            None of your followed endorsers cover this election yet.{" "}
             <Link to="/sources" search={{ add: true }}>
-              Follow some
+              Follow some endorsers
             </Link>
-            , or tick “Include races only unfollowed sources cover”.
+            , or turn on “Show races without followed endorsers”.
           </p>
         </div>
       )}
@@ -1006,37 +1003,36 @@ export function MyBallotPanel() {
             Might be on your ballot <span className="hint">· {maybeShown.length}</span>
           </h3>
           <p className="hint">
-            Only some of the voters where each of these is listed vote on it, like one trustee area
-            of a school board or one division of a water district, and OpenSlate can't tell from
-            where you vote whether you're one of them. Your sample ballot lists the ones you have.
+            Some local districts (like specific school boards or water districts) only appear on
+            certain ballots in your area. Check your official sample ballot and mark which ones are
+            yours.
             {lookupWouldPlace && (
               <>
                 {" "}
                 <button type="button" className="link" onClick={() => setEditingArea(true)}>
-                  Find your districts
+                  Look up your address
                 </button>{" "}
-                from your address or the map to place more of them.
+                to place more of these automatically.
               </>
-            )}{" "}
-            If you know, say so on each race: On my ballot, or Not on my ballot.
+            )}
             {noAnswers > 0 && (
               <>
                 {" "}
-                {noAnswers === 1 ? "One you said isn't" : `${noAnswers} you said aren't`} on your
-                ballot {noAnswers === 1 ? "is" : "are"} hidden.{" "}
+                ({noAnswers} hidden.{" "}
                 <button
                   type="button"
                   className="link"
                   onClick={() => {
                     setPlaced({
                       previous: area,
-                      message: "Showing every race you said isn't on your ballot again.",
+                      message: "Showing hidden local races again.",
                     });
                     setArea(clearNoAnswers(area));
                   }}
                 >
                   Show {noAnswers === 1 ? "it" : "them"} again
                 </button>
+                )
               </>
             )}
           </p>
@@ -1415,9 +1411,8 @@ function FocusRace({
         />
       </section>
       <p className="hint focus-keys">
-        <kbd>1</kbd>–<kbd>9</kbd> pick · <kbd>Shift</kbd>+number against (not on yes/no questions) ·{" "}
-        <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>Esc</kbd> whole list. Once a race is
-        decided, the next one comes up.
+        Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> pick · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>9</kbd> rule
+        out · <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>Esc</kbd> back to all races
       </p>
     </div>
   );
@@ -1542,8 +1537,9 @@ function RaceCardInner({
       <RaceOrderNote race={race} />
       {mine && mine.length > 0 && (
         <p className="my-slate hint no-print">
-          <PenLine className="icon" /> You {mine.map(describeMine).join("; ")} · signed{" "}
-          {formatLocalDate(mine[0]?.publishedAt)} · <Link to="/publish">Compose</Link>
+          <PenLine className="icon" /> In your published guide: you{" "}
+          {mine.map(describeMine).join("; ")} · {formatLocalDate(mine[0]?.publishedAt)} ·{" "}
+          <Link to="/publish">Edit guide</Link>
         </p>
       )}
       {ranked && (
@@ -1593,9 +1589,9 @@ function RaceCardInner({
           all
           hash="all-slates"
           className="button-link"
-          aria-label={`All slates on ${race.subject.title}`}
+          aria-label={`See all endorsers for ${race.subject.title}`}
         >
-          <Users className="icon" aria-hidden="true" /> All slates
+          <Users className="icon" aria-hidden="true" /> See all endorsers
         </RaceLink>
       </p>
       <p className="research-links no-print">
@@ -1657,9 +1653,9 @@ function fieldHint(race: Race): string | null {
       ),
     );
     const covered = field.filter((c) => named.has(c.choice)).length;
-    return `${covered} of ${field.length} candidates covered`;
+    return `${covered} of ${field.length} candidates endorsed`;
   }
-  return "only names your sources mention: the official candidate list isn't imported";
+  return "official candidate list not loaded yet";
 }
 
 /**

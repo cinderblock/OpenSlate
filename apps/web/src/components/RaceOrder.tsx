@@ -42,32 +42,23 @@ export function RaceOrderNote({ race, print }: { race: Race; print?: boolean }) 
     case "varies":
       return (
         <p className="race-order hint no-print">
-          Your ballot may list these names in another order. {race.orderNote}{" "}
-          {fix("Match my ballot")}
+          Candidate order varies by ballot. {race.orderNote} {fix("Match my ballot")}
         </p>
       );
     case "likely":
-      return (
-        <p className="race-order hint no-print">
-          Probably your ballot's order: {lowerFirst(race.orderNote)} {fix("Fix the order")}
-        </p>
-      );
+      return <p className="race-order hint no-print">Estimated ballot order. {fix("Reorder")}</p>;
     case "yours":
       return (
         <p className="race-order hint no-print">
-          In the order you set from your ballot. {fix("Change")}{" "}
+          Matched to your ballot order. {fix("Change")} ·{" "}
           <Button className="link" onPress={() => setOrderOverride(race, undefined)}>
-            Use the app's order
+            Reset
           </Button>
         </p>
       );
     default:
       return <p className="race-order hint no-print">{fix("Different order on your ballot?")}</p>;
   }
-}
-
-function lowerFirst(text: string | undefined): string {
-  return text ? text.charAt(0).toLowerCase() + text.slice(1) : "";
 }
 
 /**

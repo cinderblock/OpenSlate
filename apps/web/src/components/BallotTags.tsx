@@ -85,11 +85,11 @@ export function ChoiceBallotTags({ group, race }: { group: ChoiceGroup; race: Ra
         </p>
       )}
       <p className="hint">
-        This usually means the endorsement didn't import cleanly.{" "}
+        This usually means a typo or mismatch in the endorsement data.{" "}
         <ReportButton
           message={`"${group.choice}" in ${where(race)}${whoNamed(group)}, isn't on the official ballot list.${group.suggestion ? ` Maybe "${group.suggestion}"?` : ""}`}
         />{" "}
-        so it can be fixed.
+        so we can fix it.
       </p>
     </InfoPopover>
   );
@@ -126,8 +126,8 @@ export function BallotProblemsNotice({ problems }: { problems: BallotProblem[] }
           {shown.length === 1 ? "1 endorsement names" : `${shown.length} endorsements name`} a
           candidate or race that isn't on the official ballot list
         </strong>{" "}
-        ({sources.size === 1 ? [...sources][0] : `${sources.size} sources`}). They may not have
-        imported cleanly. They're shown as the source wrote them, marked “Not on the ballot”.
+        ({sources.size === 1 ? [...sources][0] : `${sources.size} endorsers`}). They're shown as
+        written and tagged “Not on the ballot”.
       </p>
       <details>
         <summary>Which ones</summary>

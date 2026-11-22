@@ -31,7 +31,8 @@ export const CompareStrip = memo(function CompareStrip({
     return (
       <p className="compare-strip no-print">
         <Link to="/compare">
-          See which endorsers match your picks <ArrowRight className="icon" aria-hidden="true" />
+          See which endorsers agree most with your picks{" "}
+          <ArrowRight className="icon" aria-hidden="true" />
         </Link>
       </p>
     );
@@ -40,16 +41,16 @@ export const CompareStrip = memo(function CompareStrip({
     <p className="compare-strip no-print">
       {closest && (
         <span>
-          Closest so far: <strong>{record(closest)}</strong>
+          Closest match: <strong>{record(closest)}</strong>
         </span>
       )}
       {furthest && (
         <span>
-          Furthest: <strong>{record(furthest)}</strong>
+          Most opposed: <strong>{record(furthest)}</strong>
         </span>
       )}
       <Link to="/compare">
-        Everyone <ArrowRight className="icon" aria-hidden="true" />
+        Full comparison <ArrowRight className="icon" aria-hidden="true" />
       </Link>
     </p>
   );

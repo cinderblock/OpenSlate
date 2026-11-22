@@ -15,7 +15,7 @@ import { InfoPopover } from "./ui/InfoPopover";
  */
 const OTHER_MARKS: Array<{ stance: Stance; label: string; icon: LucideIcon }> = [
   { stance: "lean_for", label: "Maybe", icon: CircleHelp },
-  { stance: "oppose", label: "Against", icon: X },
+  { stance: "oppose", label: "Rule out", icon: X },
 ];
 
 const STANCE_WORD: Record<Stance, string> = {
@@ -45,7 +45,7 @@ const MARK_LABEL: Record<Stance, string> = {
   endorse: "my pick",
   lean_for: "maybe",
   lean_against: "leaning against",
-  oppose: "against",
+  oppose: "ruled out",
   neutral: "neutral",
   abstain: "abstain",
 };
@@ -215,11 +215,12 @@ export function ChoiceRowContent({
                   )}
                   {position.source.secondhand && (
                     <p className="hint">
-                      Reported by {position.source.signerName ?? "a researcher"}, not signed by{" "}
-                      {position.source.name}.
+                      Collected from {position.source.name}'s public guide by{" "}
+                      {position.source.signerName ?? "a contributor"} (not signed directly by{" "}
+                      {position.source.name}).
                     </p>
                   )}
-                  {!position.valid && <p className="warning">The signature did not verify.</p>}
+                  {!position.valid && <p className="warning">Signature could not be verified.</p>}
                   <LeanSummary sourceId={position.source.id} />
                 </InfoPopover>
               );
@@ -230,10 +231,10 @@ export function ChoiceRowContent({
               <InfoPopover
                 className="source-chip tone-neutral unfollowed"
                 bare={false}
-                label={`${others.length} sources you don't follow`}
+                label={`${others.length} other endorsers you don't follow`}
                 trigger={
                   <>
-                    +{others.length} {followed.length > 0 ? "more " : ""}you don't follow
+                    +{others.length} other{others.length === 1 ? "" : "s"}
                   </>
                 }
               >
@@ -245,7 +246,9 @@ export function ChoiceRowContent({
                     </li>
                   ))}
                 </ul>
-                <p className="hint">Not followed, so they don't count here.</p>
+                <p className="hint">
+                  You don't follow these endorsers, so they aren't counted above.
+                </p>
               </InfoPopover>
             )}
           </div>

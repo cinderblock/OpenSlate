@@ -326,7 +326,7 @@ describe("sourcesVerdict", () => {
 
   test("one choice backed: they agree", () => {
     expect(sourcesVerdict(office([group("A", [backing("X")], { support: 1 })], 1))).toBe(
-      "your sources agree: A",
+      "Endorsers agree: A",
     );
   });
 
@@ -335,7 +335,7 @@ describe("sourcesVerdict", () => {
       group("A", [backing("X"), backing("Y")], { support: 2 }),
       group("B", [backing("Z")], { support: 1 }),
     ];
-    expect(sourcesVerdict(office(choices, 1))).toBe("your sources split");
+    expect(sourcesVerdict(office(choices, 1))).toBe("Endorsers are split");
   });
 
   test("a source counted more names who's ahead", () => {
@@ -343,7 +343,7 @@ describe("sourcesVerdict", () => {
       group("A", [backing("X"), backing("Y")], { support: 2 }),
       group("B", [backing("Z", 3)], { support: 3 }),
     ];
-    expect(sourcesVerdict(office(choices, 1))).toBe("your sources split, leaning B");
+    expect(sourcesVerdict(office(choices, 1))).toBe("Endorsers lean toward B");
   });
 
   test("a weighted tie is a split", () => {
@@ -351,7 +351,7 @@ describe("sourcesVerdict", () => {
       group("A", [backing("X", 2)], { support: 2 }),
       group("B", [backing("Y"), backing("Z")], { support: 2 }),
     ];
-    expect(sourcesVerdict(office(choices, 1))).toBe("your sources split");
+    expect(sourcesVerdict(office(choices, 1))).toBe("Endorsers are split");
   });
 
   test("a vote-for-several race never leans", () => {
@@ -359,9 +359,9 @@ describe("sourcesVerdict", () => {
       group("A", [backing("X", 3)], { support: 3 }),
       group("B", [backing("Y")], { support: 1 }),
     ];
-    expect(sourcesVerdict(office(choices, 3))).toBe("your sources split");
+    expect(sourcesVerdict(office(choices, 3))).toBe("Endorsers are split");
     // Nothing says how many seats there are, so it can't say either.
-    expect(sourcesVerdict(office(choices))).toBe("your sources split");
+    expect(sourcesVerdict(office(choices))).toBe("Endorsers are split");
   });
 
   test("a measure leans", () => {
@@ -369,7 +369,7 @@ describe("sourcesVerdict", () => {
       group("Yes", [backing("X", 3)], { support: 3 }),
       group("No", [backing("Y")], { support: 1 }),
     ];
-    expect(sourcesVerdict(race("measure", choices))).toBe("your sources split, leaning Yes");
+    expect(sourcesVerdict(race("measure", choices))).toBe("Endorsers lean toward Yes");
   });
 
   test("a counted source that took no side doesn't make a plain split lean", () => {
@@ -379,6 +379,6 @@ describe("sourcesVerdict", () => {
       group("B", [backing("Z")], { support: 1 }),
       group("", [neutral]),
     ];
-    expect(sourcesVerdict(office(choices, 1))).toBe("your sources split");
+    expect(sourcesVerdict(office(choices, 1))).toBe("Endorsers are split");
   });
 });
