@@ -9,15 +9,26 @@ import { UsageStatsPanel } from "./UsageStatsPanel";
 
 export function SettingsPage() {
   return (
-    <div className="card-columns">
-      <YourDataPanel />
-      <BallotSettingsPanel />
-      <AddressLookupsPanel />
-      <GoogleKeyPanel />
-      <RoutingPanel />
-      <UsageStatsPanel />
-      <AppearancePanel />
-      <PublishPanel />
+    <div className="settings-page">
+      <div className="card-columns">
+        <AppearancePanel />
+        <BallotSettingsPanel />
+        <YourDataPanel />
+        <AddressLookupsPanel />
+        <UsageStatsPanel />
+        <PublishPanel />
+      </div>
+      <details className="card settings-advanced">
+        <summary>Advanced & developer settings</summary>
+        <p className="hint">
+          Optional network routing and custom API key settings. Most voters don't need to change
+          these.
+        </p>
+        <div className="card-columns">
+          <GoogleKeyPanel />
+          <RoutingPanel />
+        </div>
+      </details>
     </div>
   );
 }
@@ -26,13 +37,13 @@ export function SettingsPage() {
 function YourDataPanel() {
   return (
     <section className="panel">
-      <h2>Your data</h2>
+      <h2>Your data & backups</h2>
       <p className="hint">
-        Everything OpenSlate keeps is in this browser: imported slates, your picks, sources, area,
-        identities and settings. See it all, remove what you don't want, back it up or start over.
+        Everything OpenSlate saves stays on this device: your ballot picks, endorsers, location,
+        profiles, and settings. Back it up, move it to another device, or start over.
       </p>
       <Link to="/settings/data" className="button-link">
-        <Database className="icon" /> Manage browser data
+        <Database className="icon" /> Manage data & backups
       </Link>
     </section>
   );
@@ -42,14 +53,13 @@ function YourDataPanel() {
 function PublishPanel() {
   return (
     <section className="panel">
-      <h2>Publish your own endorsements</h2>
+      <h2>Publish a voter guide</h2>
       <p className="hint">
-        Running a group, writing a voter guide, or just want to share your picks? Sign your
-        endorsements so anyone can check they came from you and weren't changed, then share them as
-        a link, file or QR code.
+        Want to share your picks with friends, neighbors, or an organization? Sign your
+        recommendations so anyone can verify them, then share via link, file, or QR code.
       </p>
       <Link to="/publish" className="button-link">
-        <PenLine className="icon" /> Go to Publish
+        <PenLine className="icon" /> Write a guide
       </Link>
     </section>
   );

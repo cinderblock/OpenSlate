@@ -19,10 +19,7 @@ export function AppearancePanel() {
             { id: "dark", label: "Dark" },
           ]}
         />
-        <p className="hint">
-          System follows your device's light or dark setting. Your choice is kept in this browser
-          only.
-        </p>
+        <p className="hint">System matches your device's light or dark mode automatically.</p>
       </div>
     </section>
   );

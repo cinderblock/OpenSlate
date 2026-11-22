@@ -14,10 +14,10 @@ export function AddressLookupsPanel() {
 
   return (
     <section className="panel">
-      <h2>Address lookups</h2>
+      <h2>Address & location privacy</h2>
       <p className="hint">
-        Finding your districts on the map or from your location happens on this device. Typing an
-        address sends it to the service you pick, and only once you've allowed that service.
+        Picking on a map or using your device location happens locally. Typing an address sends it
+        only to the lookup service you allow below.
       </p>
       <div className="card">
         <ul className="position-list">

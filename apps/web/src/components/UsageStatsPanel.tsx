@@ -11,12 +11,11 @@ export function UsageStatsPanel() {
 
   return (
     <section className="panel">
-      <h2>Usage statistics</h2>
+      <h2>Anonymous usage statistics</h2>
       <p className="hint">
-        To learn which parts of OpenSlate get used, the app can report <strong>anonymous</strong>{" "}
-        counts, if you turn this on. It's off unless you do. Nothing reported says what is on your
-        ballot or in any slate: no candidates, races, measures, organizations, slates or locations,
-        and no identifier for you or this browser.
+        Off by default. If you opt in, OpenSlate sends anonymous feature counts (never your
+        candidates, picks, endorsers, location, or any personal identifier) so we know what's
+        useful.
       </p>
       <div className="card">
         <Switch isSelected={enabled} onChange={setEnabled}>
@@ -24,10 +23,10 @@ export function UsageStatsPanel() {
         </Switch>
       </div>
       <details className="card">
-        <summary>What we collect</summary>
+        <summary>What is collected</summary>
         <p className="hint">
-          Counts of these events only, sent to our own telemetry-collector, which doesn't store your
-          IP address. No third-party analytics scripts are loaded.
+          Only counts of the events below, with no IP address stored and no third-party analytics
+          scripts.
         </p>
         <ul>
           {Object.entries(USAGE_EVENT_DESCRIPTIONS).map(([name, description]) => (

@@ -22,14 +22,12 @@ import {
 export function RoutingPanel() {
   return (
     <section className="panel">
-      <h2>Request routing</h2>
+      <h2>Network routing</h2>
       <p className="hint">
-        Each upstream service can be reached either <strong>directly</strong> from your browser (the
-        provider sees your IP) or through <strong>our backend</strong> as a proxy (only our backend
-        sees you; the provider sees the backend). Defaults pick the option that minimises
-        intermediaries while respecting each provider's CORS policy.
+        Choose whether live election data and polls connect <strong>directly</strong> from your
+        browser or through <strong>OpenSlate's relay</strong> (which shares one cache and hides your
+        IP from the data provider).
       </p>
-      <p className="hint">Changes are saved per-browser. Active queries refresh immediately.</p>
       <div className="card">
         <ul className="position-list">
           {allProviders().map((provider) => (
@@ -76,8 +74,8 @@ function ProviderRow({ provider }: { provider: ProviderInfo }) {
               aria-pressed={mode === "direct"}
               title={
                 provider.canDirect
-                  ? "Browser fetches the provider directly. Provider sees your IP."
-                  : "Disabled: this provider's CORS blocks direct browser access."
+                  ? "Connect directly from your browser. The provider sees your IP address."
+                  : "Not supported directly from a browser; must use OpenSlate's relay."
               }
               style={{ cursor: provider.canDirect ? "pointer" : "not-allowed" }}
             >
@@ -88,15 +86,15 @@ function ProviderRow({ provider }: { provider: ProviderInfo }) {
               className={`tag${mode === "proxy" ? " active" : ""}`}
               onClick={() => pick("proxy")}
               aria-pressed={mode === "proxy"}
-              title="Browser fetches through our backend. Only the backend sees your IP."
+              title="Connect through OpenSlate's relay. The provider does not see your IP address."
             >
-              Through our backend
+              Via OpenSlate relay
             </button>
           </div>
         </div>
         <div className="hint">{provider.privacyNote}</div>
         <div className="hint">
-          Current base URL: <code className="key">{baseUrl}</code>
+          Endpoint: <code className="key">{baseUrl}</code>
         </div>
       </span>
     </li>

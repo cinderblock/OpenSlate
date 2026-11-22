@@ -2524,6 +2524,17 @@ button.source-chip {
   background: var(--surface-2);
   color: var(--text);
 }
+.settings-advanced {
+  margin-top: 1.5rem;
+}
+.settings-advanced > .card-columns {
+  margin-top: 0.75rem;
+}
+details.card > .contacts-inner,
+details.card > .my-labels,
+details.card > .adopt-inner {
+  margin-top: 0.75rem;
+}
 details.card > summary {
   cursor: pointer;
   font-weight: 600;

@@ -45,11 +45,10 @@ export function BrowserDataPage() {
           <ArrowLeft className="icon" /> Settings
         </Link>
       </p>
-      <h1>Your data</h1>
+      <h1>Your data & backups</h1>
       <p className="hint">
-        Everything OpenSlate knows about you lives in this browser, on this device. There's no
-        account and no server keeping a copy, so this is the one place to see it, take it with you,
-        or clear it out.
+        Everything OpenSlate saves lives on this device — there's no account and no cloud copy.
+        Review what's saved, download a backup to move to another device, or start fresh.
       </p>
       <StorageUse revision={revision} />
       <div className="card-columns">
@@ -195,11 +194,10 @@ function SlatesSection() {
 
   return (
     <section className="panel">
-      <h2>Imported slates</h2>
+      <h2>Saved endorsement guides</h2>
       <p className="hint">
-        The endorsements you've added, each a signed slate. Removing one takes it off My ballot and
-        Sources; a source left with none is forgotten, so nothing adds it back on its own. Import it
-        again any time.
+        Voter guides and official candidate lists saved on this device. Removing one takes it off My
+        ballot and Endorsers — you can always add it again later.
       </p>
       {!isReady ? (
         <p className="hint">Loading…</p>
@@ -330,25 +328,25 @@ function AccountsSection() {
 
   return (
     <section className="panel">
-      <h2>Identities and contacts</h2>
+      <h2>Profiles & contacts</h2>
       <ul className="data-list">
         <li>
-          <strong>{plural(identities.length, "signing identity", "signing identities")}</strong>
+          <strong>{plural(identities.length, "publishing profile")}</strong>
           <div className="hint">
-            Your own keys for publishing. Each holds a secret key: lose it and you can't sign as
-            that identity again. <Link to="/publish/identities">Manage and back up identities</Link>
+            Your profiles for publishing voter guides. Keep a backup so you don't lose signing
+            access. <Link to="/publish/identities">Manage & back up profiles</Link>
           </div>
         </li>
         <li>
-          <strong>{plural(contacts.length, "contact")}</strong>
+          <strong>{plural(contacts.length, "saved contact")}</strong>
           <div className="hint">
-            Nicknames you gave the people and groups whose slates you import.{" "}
-            <Link to="/sources">Manage contacts in Sources</Link>
+            Private nicknames for people and groups whose guides you've imported.{" "}
+            <Link to="/sources">Manage contacts under Endorsers</Link>
           </div>
         </li>
         <li>
-          <strong>{plural(published.length, "published slate")}</strong>
-          <div className="hint">Slates you signed in this browser.</div>
+          <strong>{plural(published.length, "published guide")}</strong>
+          <div className="hint">Voter guides you signed on this device.</div>
         </li>
       </ul>
     </section>
@@ -610,9 +608,9 @@ function ResetSection() {
     <section className="panel">
       <h2>Start over</h2>
       <p className="hint">
-        Forget everything OpenSlate keeps in this browser: slates, picks and notes, sources, area,
-        identities, contacts and settings. It can't be undone, so download a backup first if you
-        might want any of it.
+        Erase everything OpenSlate has saved on this device: your ballot picks, notes, endorsers,
+        location, profiles, and settings. This cannot be undone — download a backup first if you
+        want to keep a copy.
       </p>
       {confirming ? (
         <div className="row">

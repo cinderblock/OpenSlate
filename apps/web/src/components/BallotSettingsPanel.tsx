@@ -4,7 +4,7 @@ import { DisagreeModeSetting } from "./DisagreeModeSetting";
 export function BallotSettingsPanel() {
   return (
     <section className="panel">
-      <h2>My ballot</h2>
+      <h2>Ballot preferences</h2>
       <div className="card">
         <DisagreeModeSetting />
       </div>
