@@ -217,31 +217,43 @@ a {
 }
 .app-header h1 {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
 }
 .header-links {
   display: flex;
-  gap: 1.25rem;
+  gap: 0.5rem;
   align-items: center;
 }
 .header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   color: var(--muted);
   text-decoration: none;
   font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 .header-link:hover,
 .header-link.active {
   color: var(--text);
+  background: var(--surface-2);
 }
 .app-header button.header-link {
   background: none;
   border: none;
-  padding: 0;
+  padding: 0.3rem 0.6rem;
   cursor: pointer;
 }
 .tagline {
-  margin: 0.25rem 0 0.75rem;
+  margin: 0.25rem 0 0.9rem;
   color: var(--muted);
+  font-size: 0.95rem;
 }
 
 /* Alpha notice (components/AlphaNotice.tsx): the badge beside the brand, the
@@ -347,27 +359,43 @@ a {
   flex-wrap: wrap;
   gap: 0.25rem;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 .tabs button,
 .tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--muted);
-  padding: 0.6rem 0.9rem;
+  padding: 0.65rem 0.95rem;
   cursor: pointer;
   font-size: 0.95rem;
+  font-weight: 500;
   text-decoration: none;
+  border-radius: 6px 6px 0 0;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
+}
+.tabs button:hover,
+.tabs .tab:hover {
+  color: var(--text);
+  background: color-mix(in oklab, var(--surface-2) 60%, transparent);
 }
 .tabs button.active,
 .tabs .tab.active {
   color: var(--text);
+  font-weight: 600;
   border-bottom-color: var(--accent);
 }
 
 .panel h2 {
-  margin: 0.5rem 0;
+  margin: 0.5rem 0 0.35rem;
+  letter-spacing: -0.015em;
 }
 /* Keep running text to a readable line length on a wide screen. */
 main p {

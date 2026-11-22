@@ -29,12 +29,12 @@ export function ImportBanner() {
 
   if (!status) return null;
   const Icon = running ? CloudDownload : clean ? CircleCheck : TriangleAlert;
-  const sources = (n: number) => (n === 1 ? "1 source" : `${n} sources`);
+  const guides = (n: number) => (n === 1 ? "1 endorser" : `${n} endorsers`);
 
   return (
     <aside
       className={`import-banner${running ? "" : clean ? " done" : " failed"}`}
-      aria-label={update ? "Updating sources" : "Importing sources"}
+      aria-label={update ? "Updating endorsers" : "Loading endorsers"}
     >
       <Icon className="import-banner-icon" />
       <div className="import-banner-text">
@@ -47,25 +47,24 @@ export function ImportBanner() {
             <UpdateText status={status} />
           ) : running ? (
             <>
-              <strong>Still loading your sources.</strong> Your ballot fills in as they arrive, so
-              some races may be missing endorsements for now. Close the tab and it carries on next
-              time.
-              {status.queued > 0 && " More you picked are queued after these."}
+              <strong>Loading your endorsers…</strong> Your ballot fills in as each guide arrives.
+              If you close this tab, it picks up where it left off next time.
+              {status.queued > 0 && " More picks are queued next."}
             </>
           ) : clean ? (
             <>
-              <strong>Your sources are in.</strong> Added {sources(status.imported)} to your ballot.
+              <strong>All set.</strong> Added {guides(status.imported)} to your ballot.
             </>
           ) : (
             <>
               <strong>
                 {status.errors.length === 1
-                  ? "1 source didn't import."
-                  : `${status.errors.length} sources didn't import.`}
+                  ? "1 guide couldn't be loaded."
+                  : `${status.errors.length} guides couldn't be loaded.`}
               </strong>{" "}
               {status.imported > 0 &&
-                `${sources(status.imported)} did, and ${status.imported === 1 ? "is" : "are"} on your ballot. `}
-              You can try again from <Link to="/sources">Sources</Link>.
+                `${guides(status.imported)} loaded and ${status.imported === 1 ? "is" : "are"} on your ballot. `}
+              You can retry from <Link to="/sources">Endorsers</Link>.
             </>
           )}
         </output>
@@ -79,7 +78,7 @@ export function ImportBanner() {
       </div>
       {!running && (
         <button type="button" className="import-banner-close" onClick={backgroundImports.dismiss}>
-          {clean ? "OK" : "Dismiss"}
+          {clean ? "Done" : "Dismiss"}
         </button>
       )}
     </aside>
@@ -88,21 +87,21 @@ export function ImportBanner() {
 
 /** The banner's words while sources update from the catalog. */
 function UpdateText({ status }: { status: ImportStatus }) {
-  const sources = (n: number) => (n === 1 ? "1 source" : `${n} sources`);
+  const guides = (n: number) => (n === 1 ? "1 endorser" : `${n} endorsers`);
   if (status.label === ADDING_NEWS) {
     return status.state === "running" ? (
-      <strong>Adding news coverage of your races.</strong>
+      <strong>Adding news articles for your races…</strong>
     ) : (
       <>
-        <strong>Added news coverage from {sources(status.imported)}.</strong> Each race lists its
-        articles.
+        <strong>Added news coverage from {guides(status.imported)}.</strong> Open any race to read
+        linked articles.
       </>
     );
   }
   if (status.state === "running") {
     return (
       <>
-        <strong>Updating your sources.</strong> The catalog has newer versions of some you imported.
+        <strong>Refreshing your endorsers…</strong> Checking for newer endorsement updates.
       </>
     );
   }
@@ -111,12 +110,12 @@ function UpdateText({ status }: { status: ImportStatus }) {
     <>
       <strong>
         {failed === 0
-          ? `Updated ${sources(status.imported)}.`
-          : `${sources(failed)} couldn't be updated.`}
+          ? `Updated ${guides(status.imported)}.`
+          : `${guides(failed)} couldn't be refreshed.`}
       </strong>{" "}
       {failed === 0
         ? "Your ballot has their latest endorsements."
-        : "You keep the versions you had; it tries again next time."}
+        : "Your saved copy is untouched; we'll try again next visit."}
     </>
   );
 }

@@ -4,26 +4,21 @@ import { openFeedback, REPO_URL } from "../lib/feedback";
 
 const BANNER_ID = "alpha-banner";
 
-/** The page-top notice: alpha, AI-written, check what matters, help when it's wrong. */
+/** The page-top notice: early preview, verify against official voter guide, easy to dismiss. */
 export function AlphaBanner({ onClose }: { onClose: () => void }) {
   return (
-    <aside id={BANNER_ID} className="alpha-banner" aria-label="Alpha software">
+    <aside id={BANNER_ID} className="alpha-banner" aria-label="Early preview notice">
       <FlaskConical className="alpha-banner-icon" />
       <div className="alpha-banner-text">
         <p>
-          <strong>OpenSlate is alpha software, written by AI with a human watching over it.</strong>{" "}
-          While it's in alpha, things here might be wrong, change, or break. Check anything that
-          matters (a name, a district, what an endorser actually said) against your official voter
-          guide and the original source.
-        </p>
-        <p>
-          Found a problem?{" "}
+          <strong>OpenSlate is in early preview.</strong> Always double-check candidate names,
+          districts, and endorsements against your official voter guide and the original source.{" "}
           <button type="button" className="link" onClick={openFeedback}>
-            Tell us
-          </button>
-          , or come help fix it{" "}
+            Report an issue
+          </button>{" "}
+          or{" "}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
-            on GitHub
+            contribute on GitHub
           </a>
           .
         </p>
@@ -35,7 +30,7 @@ export function AlphaBanner({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Beside the brand: always says "Alpha", and opens or closes the banner. */
+/** Beside the brand: opens or closes the preview notice. */
 export const AlphaBadge = forwardRef<HTMLButtonElement, { open: boolean; onToggle: () => void }>(
   function AlphaBadge({ open, onToggle }, ref) {
     return (
@@ -47,7 +42,7 @@ export const AlphaBadge = forwardRef<HTMLButtonElement, { open: boolean; onToggl
         aria-controls={open ? BANNER_ID : undefined}
         onClick={onToggle}
       >
-        Alpha
+        Preview
       </button>
     );
   },

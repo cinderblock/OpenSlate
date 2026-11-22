@@ -163,9 +163,9 @@ export function FeedbackDialog() {
       {sent ? (
         <>
           <h2 id="feedback-heading" ref={headingRef} tabIndex={-1}>
-            Thanks, it's sent
+            Thanks — we got it!
           </h2>
-          <p>Your feedback went to the OpenSlate developer.</p>
+          <p>Your note was sent to the OpenSlate team.</p>
           <div className="feedback-footer">
             <button type="button" className="primary" onClick={closeFeedback}>
               Close
@@ -177,7 +177,7 @@ export function FeedbackDialog() {
           <h2 id="feedback-heading">Send feedback</h2>
 
           <Segmented
-            aria-label="What kind of feedback"
+            aria-label="What is this about?"
             options={FEEDBACK_KINDS.map((k) => ({ id: k.id, label: k.label }))}
             value={kind}
             onChange={setKind}
@@ -195,13 +195,12 @@ export function FeedbackDialog() {
           />
 
           <section className="feedback-route" aria-labelledby="feedback-private">
-            <h3 id="feedback-private">Send it privately</h3>
+            <h3 id="feedback-private">Send privately</h3>
             {config ? (
               <>
                 <p className="hint">
-                  Only the developer sees it. Along with your message we send which screen you were
-                  on (not what was on it), this version of OpenSlate, the feedback type, and
-                  anything you add below. The server also records your browser type and country.
+                  Only the OpenSlate team sees this. We include which page you were on (never your
+                  picks or ballot details), the app version, and your browser type.
                 </p>
 
                 <TextField
@@ -219,12 +218,11 @@ export function FeedbackDialog() {
 
                 {shotWanted && (
                   <div className="feedback-shot">
-                    {capturing && <p className="hint">Taking a screenshot…</p>}
+                    {capturing && <p className="hint">Capturing screenshot…</p>}
                     {shot && (
                       <>
                         <p className="warning">
-                          This is exactly what will be sent. Check it first: it may show your picks,
-                          your address or other things you'd rather keep private.
+                          Check this preview before sending — it may show your picks or address.
                         </p>
                         <a href={shot.url} target="_blank" rel="noreferrer">
                           <img
@@ -260,7 +258,7 @@ export function FeedbackDialog() {
 
                 {sending.state === "error" && (
                   <p className="error" role="alert">
-                    {sending.error} Nothing was lost: try again, or post it on GitHub below.
+                    {sending.error} Nothing was lost — try again, or post it on GitHub below.
                   </p>
                 )}
                 <div className="row">
@@ -275,18 +273,15 @@ export function FeedbackDialog() {
                 </div>
               </>
             ) : (
-              <p className="hint">
-                This copy of OpenSlate isn't set up to receive private feedback.
-              </p>
+              <p className="hint">Private feedback isn't enabled on this copy of OpenSlate.</p>
             )}
           </section>
 
           <section className="feedback-route" aria-labelledby="feedback-public">
-            <h3 id="feedback-public">Or post it on GitHub</h3>
+            <h3 id="feedback-public">Or post publicly on GitHub</h3>
             <p className="hint">
-              Opens a new issue with your message filled in. Nothing is posted until you submit it
-              there. Issues are public, and you need a GitHub account. To add a screenshot, paste it
-              into the issue.
+              Opens a prefilled public issue on GitHub (requires a GitHub account). Nothing is
+              posted until you submit it there.
             </p>
             <div className="row">
               <a className="button-link" href={issueUrl} target="_blank" rel="noreferrer">

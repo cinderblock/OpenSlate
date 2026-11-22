@@ -66,22 +66,22 @@ const MODES: Record<
     home: "/",
     nav: [
       { to: "/", label: "My ballot", icon: ListChecks, prefixes: ["/race/"] },
-      { to: "/races", label: "All races", icon: Globe },
-      { to: "/sources", label: "Sources", icon: Users },
+      { to: "/sources", label: "Endorsers", icon: Users },
       { to: "/compare", label: "Compare", icon: Scale },
+      { to: "/races", label: "All races", icon: Globe },
       { to: "/results", label: "Results", icon: ChartColumn, prefixes: ["/results/"] },
     ],
   },
   publish: {
-    label: "Publish",
+    label: "Publish a guide",
     icon: PenLine,
     home: "/publish",
     nav: [
-      { to: "/publish", label: "Compose", icon: SquarePen },
-      { to: "/publish/identities", label: "Identities", icon: KeyRound },
-      { to: "/publish/elections", label: "Elections", icon: CalendarDays },
+      { to: "/publish", label: "Write a guide", icon: SquarePen },
+      { to: "/publish/identities", label: "My profile", icon: KeyRound },
       { to: "/publish/verify", label: "Verify", icon: ShieldCheck },
-      { to: "/publish/viewer", label: "Viewer", icon: Eye },
+      { to: "/publish/elections", label: "Elections", icon: CalendarDays },
+      { to: "/publish/viewer", label: "Inspector", icon: Eye },
     ],
   },
 };
@@ -148,7 +148,7 @@ export function RootLayout() {
             {/* The way between the two: to Publish from anywhere else, and back. */}
             {mode === "publish" ? (
               <Link to={MODES.vote.home} className="header-link" activeProps={{}}>
-                <Vote className="icon" /> My ballot
+                <Vote className="icon" /> Back to my ballot
               </Link>
             ) : (
               <Link to={MODES.publish.home} className="header-link" activeProps={{}}>
@@ -166,8 +166,8 @@ export function RootLayout() {
         </header>
         <p className="tagline">
           {mode === "publish"
-            ? "Publish: sign endorsements anyone can verify, and share them anywhere."
-            : "Collect the endorsements you trust and plan your vote with them."}
+            ? "Create and share a signed voter guide anyone can verify."
+            : "See recommendations from groups and people you trust — right on your ballot."}
         </p>
 
         {mode && (
@@ -202,13 +202,9 @@ export function RootLayout() {
         <FeedbackHost />
 
         <footer>
-          <span>Decentralized — your keys and data stay in this browser.</span>
+          <span>Private by design — your picks and data stay on your device.</span>
           {" · "}
-          <a href={REPO_URL} target="_blank" rel="noreferrer">
-            Open source on GitHub
-          </a>
-          {" · "}
-          <Link to="/publish">Publish your own endorsements</Link>
+          <Link to="/publish">Publish your own guide</Link>
           {" · "}
           <button type="button" className="link" onClick={openFeedback}>
             <MessageSquare className="icon" /> Send feedback
@@ -217,14 +213,17 @@ export function RootLayout() {
           <a href={TAKEDOWN_URL} target="_blank" rel="noreferrer">
             Request a takedown
           </a>
+          {" · "}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            Open source on GitHub
+          </a>
           <UsageFooterToggle />
           <p className="footer-legal">
-            OpenSlate gathers public voter information and endorsements, plus any shared with you
-            privately, into one format filtered to where you vote. Endorsements are their authors'
-            views: OpenSlate endorses no one, and showing a name or logo doesn't mean its owner
-            endorses OpenSlate. Provided as is, without warranty; its authors and whoever runs this
-            copy aren't liable for errors or how it's used. Not legal advice or an official election
-            resource; your official voter guide has the final word.
+            OpenSlate brings public voter information, endorsements, and guides shared with you into
+            one ballot view tailored to where you vote. Endorsements reflect their authors' views
+            only — OpenSlate endorses no candidates or measures, and displaying a name or logo does
+            not imply endorsement of OpenSlate. Provided as is, without warranty. Not legal advice
+            or an official election resource; always confirm details with your official voter guide.
           </p>
         </footer>
       </div>
@@ -240,13 +239,13 @@ function DbStatusBanner() {
     <div className="card db-status-banner" role="alert">
       {status.state === "blocked" && (
         <p>
-          OpenSlate was updated, and it's still open in another tab running the old version. Close
-          or reload that tab and this one will finish loading.
+          OpenSlate was updated, and another tab is still running the older version. Close or reload
+          that other tab to finish loading.
         </p>
       )}
       {status.state === "outdated" && (
         <p>
-          A newer version of OpenSlate opened in another tab. Reload this tab to keep going.{" "}
+          A newer version of OpenSlate opened in another tab. Reload this page to continue.{" "}
           <button type="button" onClick={() => window.location.reload()}>
             Reload
           </button>
@@ -254,8 +253,8 @@ function DbStatusBanner() {
       )}
       {status.state === "failed" && (
         <p>
-          This browser's storage couldn't be opened, so your sources, picks and keys can't load (
-          {status.message}).
+          We couldn't open local storage in this browser, so your saved ballot and endorsers can't
+          load ({status.message}).
         </p>
       )}
     </div>

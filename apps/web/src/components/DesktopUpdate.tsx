@@ -43,8 +43,7 @@ export function DesktopUpdateBanner() {
         <aside className="update-banner" aria-label="Update">
           <Download className="update-banner-icon" />
           <p className="update-banner-text">
-            <strong>OpenSlate {shown.version} is ready.</strong> It's downloaded and its signature
-            checked; restart to start using it.{" "}
+            <strong>OpenSlate {shown.version} is ready.</strong> Restart the app to finish updating.{" "}
             <a href={desktopReleaseUrl(shown.version)} target="_blank" rel="noreferrer">
               What's new
             </a>
