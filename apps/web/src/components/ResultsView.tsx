@@ -131,11 +131,11 @@ export function ResultsView() {
         <div className="card my-ballot-results-link">
           <h2>How my ballot is doing</h2>
           <p className="hint">
-            Every race you marked on My ballot next to the count so far, grouped by whether it's
-            going your way.
+            See every race you picked on My ballot next to the latest vote counts, grouped by
+            whether your picks are leading.
           </p>
-          <Link to="/results/my-ballot" className="button-link">
-            Compare my ballot with the results →
+          <Link to="/results/my-ballot" className="button-link primary">
+            Check my ballot results →
           </Link>
         </div>
       </section>
@@ -146,18 +146,18 @@ export function ResultsView() {
       {showLive && <LivePanel />}
       {uncounted.length > 0 && (
         <section className="panel">
-          <h2>Live count</h2>
+          <h2>Live election count</h2>
           <p className="hint">
-            OpenSlate doesn't read {uncounted.map(stateLabel).join(" or ")}'s own count yet: it
-            reads {counted.length} states' so far. Your races' counts, where civicAPI has them, are
-            on <Link to="/results/my-ballot">how my ballot is doing</Link> and on each race's own
-            page.
+            Direct state feeds aren't available for {uncounted.map(stateLabel).join(" or ")} yet
+            (OpenSlate reads {counted.length} states directly so far). You can still check results
+            for your picks on <Link to="/results/my-ballot">How my ballot is doing</Link> or on each
+            race's page.
           </p>
         </section>
       )}
       <section className="panel live-other-states">
         <Select
-          label="See another state's count"
+          label="View another state's live count"
           placeholder="Choose a state"
           value={null}
           onChange={(state) => setOther(state ?? undefined)}
@@ -173,19 +173,18 @@ export function ResultsView() {
           ))}
       </section>
       <section className="panel">
-        <h2>How your slates did</h2>
+        <h2>How your endorsers did</h2>
         <p className="hint">
-          Pick a slate to see each of its picks next to the outcome: the state's own count where
-          OpenSlate reads one (for the races the state counts), civicAPI's for the rest. Read-only:
-          it never edits the slate.
+          Pick any saved voter guide to see how its endorsements fared against official and live
+          election results.
         </p>
 
-        <div className="card">
-          <h3>Paste a slate</h3>
+        <details className="card">
+          <summary>Check a shared guide by pasting it</summary>
           <TokenField
-            label="Block"
+            label="Signed guide text"
             rows={4}
-            placeholder="paste any OpenSlate block to view its results…"
+            placeholder="Paste a shared OpenSlate guide here to check its results…"
             value={pasted}
             onChange={setPasted}
           />
@@ -200,35 +199,39 @@ export function ResultsView() {
             >
               View results
             </button>
-            {pastedValid === false && <span className="error">Token didn't verify.</span>}
+            {pastedValid === false && (
+              <span className="error">Couldn't verify that guide text.</span>
+            )}
           </div>
-        </div>
+        </details>
 
         {loading ? (
           <div className="card">
             {isReady && !decoded.slates ? (
               <ProgressBar
-                label="Checking the signatures on your slates"
+                label="Loading your saved guides…"
                 value={decoded.done}
                 maxValue={decoded.total}
               />
             ) : (
-              <ProgressBar label="Listing your slates" value={0} />
+              <ProgressBar label="Loading your saved guides…" value={0} />
             )}
           </div>
         ) : rows.length === 0 ? (
           <div className="card">
-            <p className="hint">Nothing imported yet. Add some on the Sources page.</p>
+            <p className="hint">
+              No endorsers saved yet. Add some under <Link to="/sources">Endorsers</Link>.
+            </p>
           </div>
         ) : (
           <div className="card">
-            <h3>Your imported slates</h3>
+            <h3>Your saved endorsers</h3>
             <PageSearch
               search={search}
-              label="Search your imported slates"
-              placeholder="Search by who signed it, who it reports on, or election…"
+              label="Search your saved endorsers"
+              placeholder="Search by organization, author, or election…"
             >
-              {matchCount(shown.length, rows.length, "slates", search.query)}
+              {matchCount(shown.length, rows.length, "guides", search.query)}
             </PageSearch>
             <ul className="position-list slate-grid">
               {shown.map((row) => {
@@ -239,20 +242,20 @@ export function ResultsView() {
                       {row.attribution ? (
                         <>
                           <strong>{row.attribution.of.name}</strong>
-                          <span className="tag" title="Secondhand report (SPEC §3.9)">
-                            secondhand
+                          <span className="tag" title="Collected from their public guide">
+                            public guide
                           </span>
                           {row.supersession && row.supersession.coveredFirsthand > 0 && (
                             <span
                               className="tag warning"
-                              title="SPEC §3.9: a firsthand slate covers some of these subjects — prefer it for those positions."
+                              title="A directly signed guide covers some of these same races."
                             >
                               {row.supersession.coveredFirsthand}/{row.supersession.total} also
-                              firsthand
+                              directly signed
                             </span>
                           )}
                           <div className="hint">
-                            reported by {signerName} · {row.attribution.mode} · retrieved{" "}
+                            collected by {signerName} · updated{" "}
                             {row.attribution.retrieved_at.slice(0, 10)}
                           </div>
                         </>
@@ -261,8 +264,8 @@ export function ResultsView() {
                       )}
                       {!row.valid && <span className="warning"> (unverified)</span>}
                       <div className="hint">
-                        {row.positions.length} position{row.positions.length === 1 ? "" : "s"} ·
-                        imported {row.importedAt.slice(0, 10)}
+                        {row.positions.length} endorsement{row.positions.length === 1 ? "" : "s"} ·
+                        added {row.importedAt.slice(0, 10)}
                       </div>
                     </span>
                     <Link to="/results/$token" params={{ token: row.token }} className="link">

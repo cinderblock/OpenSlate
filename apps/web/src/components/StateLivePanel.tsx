@@ -22,11 +22,6 @@ import { TextField } from "./ui/TextField";
  * and its counties' counts come beside it.
  */
 
-/** "Department of Elections'", "Secretary of State's". */
-function possessive(name: string): string {
-  return name.endsWith("s") ? `${name}'` : `${name}'s`;
-}
-
 /** How many of a long list show before a search narrows it. */
 const SHOWN = 12;
 
@@ -36,12 +31,6 @@ const whenFmt = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
   timeZoneName: "short",
-});
-const utcFmt = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "UTC",
-  hourCycle: "h23",
 });
 
 export function StateLivePanel({ region }: { region: string }) {
@@ -70,18 +59,9 @@ function Panel({ region, code }: { region: string; code: string }) {
     <section className="panel live-panel">
       <h2>Live count: {name}</h2>
       <p className="hint">
-        The {possessive(feed.office)} own count, checked every minute while this page is open. New
-        counts appear here on their own, so there's no need to reload.
-        {results?.updated !== undefined && (
-          <>
-            {" "}
-            It last published at {whenFmt.format(results.updated)}{" "}
-            <span className="hint">({utcFmt.format(results.updated)}Z)</span>.
-          </>
-        )}
-        {results?.official === true
-          ? " It calls these results official."
-          : " Unofficial until they are certified."}
+        Live results from {feed.office}, refreshed automatically every minute.
+        {results?.updated !== undefined && <> Last published {whenFmt.format(results.updated)}.</>}
+        {results?.official === true ? " Marked official." : " Unofficial until certified."}
       </p>
 
       {query.isError && !results ? (

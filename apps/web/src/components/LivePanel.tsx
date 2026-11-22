@@ -117,11 +117,10 @@ export function LivePanel() {
     <section className="panel live-panel">
       <CatchUpBar />
       <LiveFeeds groups={groups} />
-      <h2>Live count</h2>
+      <h2>Live election count</h2>
       <p className="hint">
-        The California Secretary of State's count for the places and races you watch, checked every
-        minute while this page is open. New counts appear here on their own, so there's no need to
-        reload: leave the page open, or come back to it. Kept in this browser.
+        Live results from the California Secretary of State and participating counties, updated
+        automatically every minute while this page is open.
       </p>
       <RefreshBar />
       <CivicApiStatus />
@@ -278,8 +277,8 @@ function CivicApiStatus() {
   if (query.data !== false && !query.isError) return null;
   return (
     <p className="hint warning-line">
-      civicAPI, the backup source for races the Secretary of State doesn't count (past elections),
-      isn't answering right now. This year's California races don't depend on it.
+      The backup results feed for past elections isn't responding right now. Current California live
+      counts are unaffected.
     </p>
   );
 }

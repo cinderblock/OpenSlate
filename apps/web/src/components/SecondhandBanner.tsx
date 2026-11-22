@@ -9,9 +9,9 @@ interface SecondhandBannerProps {
 }
 
 const MODE_LABEL: Record<Attribution["mode"], string> = {
-  scraped: "scraped from public sources",
-  transcribed: "transcribed from a non-machine-readable source",
-  inferred: "inferred from indirect signals",
+  scraped: "collected from public web pages",
+  transcribed: "transcribed from a published document",
+  inferred: "inferred from public statements",
 };
 
 /**
@@ -25,24 +25,23 @@ export function SecondhandBanner({ attribution, signerDisplay }: SecondhandBanne
   return (
     <div className="card secondhand-banner">
       <p>
-        <strong>Secondhand report.</strong> This slate is signed by <strong>{signerDisplay}</strong>{" "}
-        reporting on{" "}
+        <strong>Collected from public endorsements.</strong> Compiled by{" "}
+        <strong>{signerDisplay}</strong> based on{" "}
         {of.uri ? (
           <a href={of.uri} target="_blank" rel="noreferrer">
             <strong>{reportedName}</strong>
           </a>
         ) : (
           <strong>{reportedName}</strong>
-        )}{" "}
-        — not signed by {reportedName}.
+        )}
+        's published guide — not signed directly by {reportedName}.
       </p>
       <p className="hint">
-        {MODE_LABEL[mode]} · retrieved {formatLocalDate(retrieved_at)}
-        {of.kind && <> · {of.kind}</>}
+        {MODE_LABEL[mode]} · updated {formatLocalDate(retrieved_at)}
       </p>
       {sources && sources.length > 0 && (
         <p className="hint">
-          Sources:{" "}
+          Original source{sources.length === 1 ? "" : "s"}:{" "}
           {sources.map((url, i) => (
             <span key={url}>
               {i > 0 && " · "}
@@ -54,11 +53,11 @@ export function SecondhandBanner({ attribution, signerDisplay }: SecondhandBanne
         </p>
       )}
       <p className="hint">
-        Does this misstate {reportedName}'s positions?{" "}
+        Spot an error in {reportedName}'s picks?{" "}
         <button type="button" className="link" onClick={openFeedback}>
-          Tell us
+          Report it
         </button>{" "}
-        so it can be corrected.
+        so we can fix it.
       </p>
     </div>
   );

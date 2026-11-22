@@ -63,21 +63,21 @@ export function Leaderboard({ slates }: LeaderboardProps) {
   return (
     <div className="card">
       <div className="card-title">
-        <strong>Compare slates</strong>
-        <span className="tag">{slates.length} slates</span>
+        <strong>Endorser scorecard</strong>
+        <span className="tag">{slates.length} guides</span>
         <button type="button" className="link" onClick={() => setOpen((v) => !v)}>
-          {open ? "Hide" : "Show leaderboard"}
+          {open ? "Hide" : "Compare win rates"}
         </button>
       </div>
       {open ? (
         <table className="region-table">
           <thead>
             <tr>
-              <th>Slate</th>
+              <th>Endorser</th>
               <th className="num">Total</th>
               <th className="num">Wins</th>
               <th className="num">Losses</th>
-              <th className="num">Not called</th>
+              <th className="num">Pending</th>
               <th className="num">Win rate</th>
             </tr>
           </thead>
@@ -94,8 +94,8 @@ export function Leaderboard({ slates }: LeaderboardProps) {
         </table>
       ) : (
         <p className="hint">
-          Fans out a civicAPI fetch per position per slate. Cache is shared with the per-slate
-          result pages, so opening this is free once you've already viewed those.
+          Compare win rates across all of your saved endorsers in one table. Loads results on
+          demand.
         </p>
       )}
     </div>
@@ -127,7 +127,7 @@ function LeaderboardRow({ token, payload, onSummary }: LeaderboardRowProps) {
   return (
     <tr>
       <td>
-        {payload.attribution && <span className="tag">secondhand</span>}{" "}
+        {payload.attribution && <span className="tag">public guide</span>}{" "}
         <Link to="/results/$token" params={{ token }}>
           {displayName}
         </Link>

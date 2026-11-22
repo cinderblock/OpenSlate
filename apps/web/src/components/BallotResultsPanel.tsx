@@ -187,12 +187,10 @@ export function BallotResultsPanel() {
         {isAreaSet(area) && <span className="hint">Where you vote: {describeArea(area)}</span>}
       </div>
       <p className="hint">
-        Each race you marked on <Link to="/">My ballot</Link>
-        {election ? ` for ${formatElectionDate(election)}` : ""}, next to the count so far: your
-        state's own for state races and your county's for local ones, where OpenSlate reads them
-        (California today), civicAPI's for the rest. Nobody here calls a race: "going your way"
-        means your vote is on the winning side of the count so far. Counting goes on after Election
-        Day, for weeks in California.
+        Every race you marked on <Link to="/">My ballot</Link>
+        {election ? ` for ${formatElectionDate(election)}` : ""}, paired with the latest vote
+        counts. “Going your way” reflects who is leading in the current count — results remain
+        unofficial until certified by your election office.
       </p>
 
       {marked.length === 0 ? (
@@ -437,8 +435,7 @@ function SourceLine({ standing }: { standing: Standing }) {
           {" · updated "}
           <time dateTime={d.toISOString()}>
             {new Date().toDateString() === d.toDateString() ? "" : `${dayFmt.format(d)}, `}
-            {clockFmt.format(d)}{" "}
-            <small className="live-utc">({d.toISOString().slice(11, 16)}Z)</small>
+            {clockFmt.format(d)}
           </time>
         </>
       )}

@@ -5,8 +5,10 @@ import { useMemo, useState } from "react";
 import { useBallotCounts } from "../lib/ballotResults";
 import { collateRaces, decodeSlates } from "../lib/collate";
 import { slatesCollection } from "../lib/collections";
+import { formatElectionDate, formatLocalDate } from "../lib/dates";
 import { useDecodedSlates } from "../lib/decodedSlates";
 import { shortKey } from "../lib/identities";
+import { jurisdictionLabel } from "../lib/jurisdictions";
 import { useArea, useFollows } from "../lib/myVote";
 import { usePageSearch } from "../lib/pageSearch";
 import { useResolvedRaces } from "../lib/results";
@@ -22,6 +24,7 @@ import { RaceCountyCount } from "./RaceCountyCount";
 import { ResultsPanel } from "./ResultsPanel";
 import { SecondhandBanner } from "./SecondhandBanner";
 import { type OutcomeFilter, SlateSummaryHeadline } from "./SlateSummaryHeadline";
+import { STANCE_LABEL } from "./stanceOptions";
 
 /** Trigger a client-side download of a string as a file. */
 function downloadCsv(csv: string, filename: string): void {
@@ -180,15 +183,12 @@ export function ResultsForSlate() {
               : "Copy as Markdown"}
         </button>
       </p>
-      <h2>
-        {attribution ? "Results reported for " : "Results for "}
-        {headlineSubject}'s slate
-      </h2>
+      <h2>{headlineSubject} — Election results</h2>
       <p className="hint">
-        Issued {payload.issued_at.slice(0, 10)}
-        {payload.context?.election && <> · election {payload.context.election}</>}
-        {payload.context?.jurisdiction && <> · {payload.context.jurisdiction}</>}
-        {!valid && <span className="warning"> · unverified</span>}
+        Published {formatLocalDate(payload.issued_at)}
+        {payload.context?.election && <> · {formatElectionDate(payload.context.election)}</>}
+        {payload.context?.jurisdiction && <> · {jurisdictionLabel(payload.context.jurisdiction)}</>}
+        {!valid && <span className="warning"> · unverified signature</span>}
       </p>
 
       {attribution && <SecondhandBanner attribution={attribution} signerDisplay={signerDisplay} />}
@@ -203,17 +203,17 @@ export function ResultsForSlate() {
       {positions.length > 0 && (
         <PageSearch
           search={search}
-          label="Search this slate's positions"
-          placeholder="Search races, measures, candidates, places…"
+          label="Search endorsements in this guide"
+          placeholder="Search races, measures, candidates, or areas…"
         >
           {visiblePositions.length === 0
             ? `Nothing ${filter === "all" ? "" : "under this filter "}matches “${search.query.trim()}”.`
-            : `${visiblePositions.length} of ${underFilter.length} position${underFilter.length === 1 ? "" : "s"} match${visiblePositions.length === 1 ? "es" : ""}.`}
+            : `${visiblePositions.length} of ${underFilter.length} endorsement${underFilter.length === 1 ? "" : "s"} match${visiblePositions.length === 1 ? "es" : ""}.`}
           {filter !== "all" && (
             <>
               {" "}
               <button type="button" className="link" onClick={() => setFilter("all")}>
-                Search every outcome
+                Search all outcomes
               </button>
             </>
           )}
@@ -222,12 +222,12 @@ export function ResultsForSlate() {
 
       {positions.length === 0 ? (
         <div className="card">
-          <p className="hint">This slate has no positions.</p>
+          <p className="hint">This guide doesn't contain any endorsements.</p>
         </div>
       ) : visiblePositions.length === 0 ? (
         <div className="card">
           <p className="hint">
-            No positions match the current {search.searching ? "filter and search" : "filter"}.
+            No endorsements match your {search.searching ? "filter and search" : "filter"}.
           </p>
         </div>
       ) : (
@@ -238,21 +238,27 @@ export function ResultsForSlate() {
             <div key={`${position.subject.title}-${i}`}>
               <h3>{position.subject.title}</h3>
               <p className="hint">
-                <span className={`stance stance-${position.stance}`}>{position.stance}</span>
+                <span className={`stance stance-${position.stance}`}>
+                  {position.label ?? STANCE_LABEL[position.stance]}
+                </span>
                 {position.choice && (
                   <>
                     {" "}
                     · <strong>{position.choice}</strong>
                   </>
                 )}
-                {position.subject.jurisdiction && <> · {position.subject.jurisdiction}</>}
-                {position.subject.election && <> · {position.subject.election}</>}
+                {position.subject.jurisdiction && (
+                  <> · {jurisdictionLabel(position.subject.jurisdiction)}</>
+                )}
+                {position.subject.election && (
+                  <> · {formatElectionDate(position.subject.election)}</>
+                )}
                 {supersedable && (
                   <span
                     className="tag warning"
-                    title="SPEC §3.9: a firsthand slate in your collection covers this subject."
+                    title="You also have a directly signed guide for this race."
                   >
-                    firsthand available
+                    directly signed version available
                   </span>
                 )}
               </p>

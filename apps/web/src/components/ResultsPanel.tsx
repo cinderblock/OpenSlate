@@ -2,6 +2,7 @@ import { confidenceBucket, type Race, type Stance, type Subject } from "@opensla
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { isStateRaceId, stateContestOfRace } from "../lib/counts";
+import { formatElectionDate } from "../lib/dates";
 import { electionPhase, upcomingChipLabel } from "../lib/election-phase";
 import {
   raceQueryOptions,
@@ -297,8 +298,9 @@ function UpcomingNotice({ subject, label }: { subject: Subject; label: string })
         <span className="tag">{label}</span>
       </div>
       <p className="hint">
-        Election scheduled for <strong>{subject.election}</strong>. Results will appear here once
-        the race is called.
+        Election scheduled for{" "}
+        <strong>{subject.election ? formatElectionDate(subject.election) : "upcoming date"}</strong>
+        . Results will appear here once polls close.
       </p>
       <SourceFooter />
     </>
@@ -320,7 +322,8 @@ function NoMatch({ subject, hits, onPick, error }: NoMatchProps) {
     return (
       <>
         <p className="error">
-          Couldn't search civicAPI: {error instanceof Error ? error.message : "unknown error"}
+          Couldn't load election results right now:{" "}
+          {error instanceof Error ? error.message : "unknown error"}
         </p>
         <SourceFooter />
       </>
@@ -330,7 +333,7 @@ function NoMatch({ subject, hits, onPick, error }: NoMatchProps) {
     return (
       <>
         <p className="hint">
-          No civicAPI race found for <strong>{subject.title}</strong>.
+          No results found yet for <strong>{subject.title}</strong>.
         </p>
         <SourceFooter />
       </>
@@ -339,7 +342,7 @@ function NoMatch({ subject, hits, onPick, error }: NoMatchProps) {
   return (
     <>
       <p className="hint">
-        No high-confidence match for <strong>{subject.title}</strong>. Pick a race:
+        We found a few possible matches for <strong>{subject.title}</strong> — pick the right one:
       </p>
       <HitList hits={hits} onPick={onPick} />
       <SourceFooter />
@@ -376,14 +379,14 @@ function OverridePicker({ subject, hits, currentRaceId, onPick }: OverridePicker
   return (
     <div className="card-inset">
       <p className="hint">
-        Pick the correct civicAPI race for <strong>{subject.title}</strong>:
+        Choose the matching race for <strong>{subject.title}</strong>:
       </p>
       <SearchField
         className="race-search"
         placeholder="Search races by name…"
         value={query}
         onChange={setQuery}
-        aria-label="Search civicAPI races by name"
+        aria-label="Search races by name"
       />
       {trimmed && manualSearch.isFetching && <p className="hint">Searching…</p>}
       {trimmed && manualSearch.error && (
