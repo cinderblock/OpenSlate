@@ -88,19 +88,18 @@ export function IdentityPanel() {
 
   return (
     <section className="panel">
-      <h2>Identities</h2>
+      <h2>My publishing profile</h2>
       <p className="hint">
-        Your Ed25519 key pair is your identity. Each key's secret half lives only in this browser's
-        localStorage — anyone with access to this browser can sign as you. Back each one up, with a
-        passphrase, and keep the file somewhere safe.
+        Profiles let you sign voter guides so readers know they're authentic. Your signing key stays
+        on this device — save a password-protected backup file so you never lose access.
       </p>
 
       <div className="card-columns">
         <div className="card">
-          <h3>My identities</h3>
+          <h3>Your profiles</h3>
           {myIdentities.length === 0 ? null : (
             <RadioGroup
-              aria-label="Sign as"
+              aria-label="Publishing as"
               value={effectiveActive || null}
               onChange={setActiveKey}
               className="identity-list"
@@ -112,10 +111,12 @@ export function IdentityPanel() {
                       <strong>{identity.name ?? "(unnamed)"}</strong>{" "}
                       <span className="tag">{identity.kind ?? "individual"}</span>
                       {effectiveActive === identity.publicKey && (
-                        <span className="tag tag-inline tag-on">signing as</span>
+                        <span className="tag tag-inline tag-on">active</span>
                       )}
                       <br />
-                      <code className="key">{identity.publicKey}</code>
+                      <code className="key" title={identity.publicKey}>
+                        ID: {shortKey(identity.publicKey)}
+                      </code>
                     </span>
                   </Radio>
                   <div className="row">
@@ -132,7 +133,7 @@ export function IdentityPanel() {
                       Back up
                     </button>
                     <button type="button" className="danger" onClick={() => forget(identity)}>
-                      Forget
+                      Remove
                     </button>
                   </div>
                   {exporting === identity.publicKey && <IdentityBackupForm identity={identity} />}
@@ -151,14 +152,15 @@ export function IdentityPanel() {
           ) : (
             <div className="row">
               <button type="button" onClick={() => setCreating(true)}>
-                + New identity
+                + New profile
               </button>
             </div>
           )}
           <details>
-            <summary>Import an identity from a backup</summary>
+            <summary>Restore a profile from a backup</summary>
             <p className="hint">
-              Open the backup file, or paste what's in it. One made with a passphrase asks for it.
+              Drop or select your backup file, or paste its contents below. Encrypted backups will
+              ask for your passphrase.
             </p>
             <FileDrop
               accept={[".json", "application/json"]}
@@ -167,8 +169,8 @@ export function IdentityPanel() {
             <TextArea
               monospace
               rows={4}
-              aria-label="Identity backup JSON"
-              placeholder="or paste the backup here"
+              aria-label="Profile backup text"
+              placeholder="Or paste backup contents here…"
               value={importText}
               onChange={(text) => {
                 setImportText(text);
@@ -180,20 +182,20 @@ export function IdentityPanel() {
               onClick={() => readImport(importText)}
               disabled={!importText.trim()}
             >
-              Import
+              Restore
             </button>
             {locked && (
               <div className="identity-unlock">
                 <p>
-                  Encrypted backup of <strong>{locked.name ?? "an identity"}</strong>{" "}
-                  <code className="key">{locked.publicKey}</code>
+                  Encrypted backup for <strong>{locked.name ?? "a profile"}</strong>{" "}
+                  <code className="key">{shortKey(locked.publicKey)}</code>
                 </p>
                 <div className="row">
                   <TextField
                     className="grow"
                     type="password"
                     autoComplete="off"
-                    label="Its passphrase"
+                    label="Passphrase"
                     value={passphrase}
                     onChange={setPassphrase}
                     onKeyDown={(event) => {
@@ -206,14 +208,14 @@ export function IdentityPanel() {
                     disabled={!passphrase || opening}
                     onClick={() => void unlock()}
                   >
-                    {opening ? "Opening…" : "Unlock and import"}
+                    {opening ? "Unlocking…" : "Unlock & restore"}
                   </button>
                 </div>
               </div>
             )}
             {imported && (
               <p className="hint" role="status">
-                Imported {imported}.
+                Restored {imported}.
               </p>
             )}
             {importError && <p className="error">{importError}</p>}
@@ -249,14 +251,17 @@ function MySlatesCard({ identities }: { identities: StoredIdentity[] }) {
 
   return (
     <div className="card">
-      <h3>My slates</h3>
+      <h3>Guides you've published</h3>
       {slates.length === 0 ? (
-        <p className="hint">Nothing signed yet. Compose turns your My-ballot picks into a slate.</p>
+        <p className="hint">
+          Nothing published yet. Go to Write a guide to turn your ballot picks into a shareable
+          voter guide.
+        </p>
       ) : (
         <>
           <p className="hint">
-            Signed in this browser, newest first. On any race, your newest slate is the one that
-            speaks for you.
+            Guides signed on this device, newest first. For any race, your most recent guide is the
+            one shown.
           </p>
           <ul className="position-list">
             {slates.map((slate) => (
@@ -266,12 +271,9 @@ function MySlatesCard({ identities }: { identities: StoredIdentity[] }) {
                   {slate.payload.context?.election &&
                     ` · ${formatElectionDate(slate.payload.context.election)}`}
                   {" · "}
-                  {slate.payload.positions.length} position
+                  {slate.payload.positions.length} pick
                   {slate.payload.positions.length === 1 ? "" : "s"}
                 </span>
-                <button type="button" onClick={() => void copy(slate.token)}>
-                  {copied === slate.token ? "Copied!" : "Copy"}
-                </button>
                 <button
                   type="button"
                   aria-expanded={sharing === slate.token}
@@ -279,12 +281,15 @@ function MySlatesCard({ identities }: { identities: StoredIdentity[] }) {
                 >
                   Share
                 </button>
+                <button type="button" onClick={() => void copy(slate.token)}>
+                  {copied === slate.token ? "Copied!" : "Copy text"}
+                </button>
                 <button
                   type="button"
                   className="link danger"
                   onClick={() => forgetPublished(slate.token)}
                 >
-                  forget
+                  Remove
                 </button>
                 {sharing === slate.token && (
                   <ShareSlate token={slate.token} payload={slate.payload} />

@@ -74,14 +74,13 @@ export function ElectionsPanel() {
     <section className="panel">
       <h2>Elections</h2>
       <p className="hint">
-        Every election we know about: {hasGoogle && "from Google's list, "}from your imported
-        slates, and from your local drafts. Picking one as <em>active</em> sets the election My
-        ballot and Compose show.
+        Elections from {hasGoogle && "Google Civic, "}your saved endorsers, and your ballot picks.
+        Choosing an active election switches what My ballot and Write a guide show.
       </p>
 
       <div className="card">
         <Switch isSelected={showPast} onChange={setShowPast}>
-          Show past + Test elections <span className="hint">({pastCount} hidden)</span>
+          Show past & test elections <span className="hint">({pastCount} hidden)</span>
         </Switch>
       </div>
 
@@ -190,16 +189,15 @@ function ElectionCard({
         {isActive && <span className="tag stance-endorse">active</span>}
       </div>
       <p className="hint">
-        {entry.electionDay ?? "—"}
-        {entry.ocdDivisionId && ` · ${entry.ocdDivisionId}`}
-        {" · "}
-        <code className="key">id {entry.id}</code>
+        {entry.electionDay ? formatElectionDate(entry.electionDay) : "Date unknown"}
       </p>
       <p className="hint">
         {[
-          entry.sources.google && "on Google's list, with ballot data",
-          entry.sources.slates > 0 && `${entry.sources.slates} imported slate(s)`,
-          entry.sources.drafts > 0 && `${entry.sources.drafts} draft row(s)`,
+          entry.sources.google && "Google Civic ballot data",
+          entry.sources.slates > 0 &&
+            `${entry.sources.slates} saved guide${entry.sources.slates === 1 ? "" : "s"}`,
+          entry.sources.drafts > 0 &&
+            `${entry.sources.drafts} saved pick${entry.sources.drafts === 1 ? "" : "s"}`,
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -207,11 +205,11 @@ function ElectionCard({
       <div className="row">
         {!isActive && setActive && (
           <button type="button" onClick={setActive}>
-            Use as active
+            Set as active election
           </button>
         )}
         <Link to="/publish" className="link">
-          Open in Compose →
+          Write a guide →
         </Link>
       </div>
     </div>

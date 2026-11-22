@@ -34,18 +34,17 @@ export function BlockViewerPanel() {
 
   return (
     <section className="panel">
-      <h2>Block viewer</h2>
+      <h2>Format inspector</h2>
       <p className="hint">
-        Paste any OpenSlate block to inspect its three base64url segments and the decoded JSON.
-        Verification + position-list views live in <em>Import & verify</em>; this view is for the
-        encoded text itself.
+        Technical tool: paste a signed OpenSlate guide to inspect its encoded header, payload, and
+        signature. To verify and import a guide, use <em>Verify</em>.
       </p>
 
       <div className="card">
         <TokenField
-          label="Block"
+          label="Signed guide text"
           rows={6}
-          placeholder="paste an OpenSlate block here…"
+          placeholder="Paste signed OpenSlate guide text…"
           value={input}
           onChange={setInput}
         />

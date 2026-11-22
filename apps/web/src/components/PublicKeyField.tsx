@@ -22,7 +22,7 @@ export function PublicKeyField({
   label,
   value,
   onChange,
-  placeholder = "paste a key",
+  placeholder = "Paste signing ID",
 }: {
   label?: ReactNode;
   value: string;
@@ -55,7 +55,7 @@ export function PublicKeyField({
           </span>
         ) : undefined
       }
-      errorMessage={touched && body !== "" && !valid ? "Not a valid Ed25519 public key" : undefined}
+      errorMessage={touched && body !== "" && !valid ? "Not a valid signing ID" : undefined}
     />
   );
 }

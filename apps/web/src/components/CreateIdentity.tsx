@@ -47,14 +47,13 @@ export function CreateIdentity({
   if (created) {
     return (
       <div className="create-identity">
-        <h3>Back up your identity</h3>
+        <h3>Save a backup of your profile</h3>
         <p>
-          Created <strong>{created.name ?? "your identity"}</strong>. Download a backup now: if{" "}
-          {IS_DESKTOP_APP ? "the app's" : "this browser's"} data is cleared, the backup is the only
-          way to keep signing as {created.name ?? "you"}. It's also how another officer or device
-          signs as {created.name ?? "you"} too: they restore it under Identities.
+          Created <strong>{created.name ?? "your publishing profile"}</strong>. Save a backup file
+          now: if {IS_DESKTOP_APP ? "app" : "browser"} data is cleared, this backup is the only way
+          to keep publishing as {created.name ?? "yourself"} (or share publishing access with
+          another device or team member).
         </p>
-        <code className="key">{created.publicKey}</code>
         <IdentityBackupForm identity={created} onDownloaded={() => setBackedUp(true)} />
         <div className="row">
           <button type="button" className={backedUp ? "primary" : "hollow"} onClick={onDone}>
@@ -67,15 +66,15 @@ export function CreateIdentity({
 
   return (
     <div className="create-identity">
-      <h3>Create your signing identity</h3>
+      <h3>Create a publishing profile</h3>
       <p>
-        Your identity is a key pair. It signs your endorsements so anyone can check they came from
-        you and weren't changed. The secret half never leaves {THIS_DEVICE}.
+        Your profile signs your voter guides so anyone can verify they came from you and weren't
+        altered. Your private signing key stays on {THIS_DEVICE}.
       </p>
       <TextField
-        label="Name people will see (optional)"
+        label="Display name (optional)"
         value={name}
-        placeholder="e.g. Jamie Rivera, or Elm Street Tenants Association"
+        placeholder="e.g. Jamie Rivera, or Elm Street Neighbors"
         onChange={setName}
       />
       <RadioGroup
@@ -88,19 +87,19 @@ export function CreateIdentity({
         <Radio value="individual" variant="card">
           <span>
             <strong>Just me</strong>
-            <span className="hint ui-option-note">My own recommendations</span>
+            <span className="hint ui-option-note">My personal voter guide</span>
           </span>
         </Radio>
         <Radio value="organization" variant="card">
           <span>
             <strong>An organization</strong>
-            <span className="hint ui-option-note">A group's endorsements</span>
+            <span className="hint ui-option-note">A group or club's endorsements</span>
           </span>
         </Radio>
       </RadioGroup>
       <div className="row">
         <button type="button" className="primary" onClick={create}>
-          Create identity
+          Create profile
         </button>
         {onCancel && (
           <button type="button" className="hollow" onClick={onCancel}>

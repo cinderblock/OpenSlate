@@ -59,12 +59,7 @@ export function ResultsTimeline({ raceId, hasMap }: ResultsTimelineProps) {
     );
   }
   if (timestamps.length === 0) {
-    return (
-      <p className="hint">
-        No tracked history for this race. civicAPI only retains history for races first seen after
-        2025-10-09.
-      </p>
-    );
+    return <p className="hint">No historical snapshots available for this race.</p>;
   }
 
   return (

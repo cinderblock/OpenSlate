@@ -118,9 +118,14 @@ export function ShareSlate({ token, payload }: { token: string; payload: SlatePa
 
   return (
     <div className="share-slate">
-      <h4>Share it</h4>
+      <h4>Share your guide</h4>
       <div className="row">
-        <button type="button" className="primary" onClick={download}>
+        {link && (
+          <button type="button" className="primary" onClick={() => void copy(link, "link", "link")}>
+            {copied === "link" ? "Link copied!" : "Copy shareable link"}
+          </button>
+        )}
+        <button type="button" className={link ? "" : "primary"} onClick={download}>
           Download file
         </button>
         {canShareFile && (
@@ -128,43 +133,35 @@ export function ShareSlate({ token, payload }: { token: string; payload: SlatePa
             Share…
           </button>
         )}
-        {link && (
-          <button type="button" onClick={() => void copy(link, "link", "link")}>
-            {copied === "link" ? "Copied!" : "Copy link"}
-          </button>
-        )}
         {linkFitsQr && link && (
           <button type="button" onClick={() => showQr(link)}>
-            Show QR
+            Show QR code
           </button>
         )}
       </div>
       <p className="hint">
-        The file is the slate itself: anyone can open it under Sources → Add endorsements.
         {link && linkFitsQr && (
           <>
-            {" "}
-            The link and QR code carry the whole slate too ({formatSize(utf8Length(link))}), so
-            nothing is stored anywhere.
+            The link and QR code contain your entire signed guide ({formatSize(utf8Length(link))}) —
+            nothing is uploaded to a server. You can also send the downloaded file directly.
           </>
         )}
         {link && !linkFitsQr && (
           <>
-            {" "}
-            The link carries the whole slate, so it's long ({formatSize(utf8Length(link))}): fine in
-            email and most chat apps, too long for a text message, and too big for a QR code. For
-            those, post the file and share a short link (below).
+            The link contains your entire guide ({formatSize(utf8Length(link))}): works great in
+            email and chat, or send the downloaded file. Need a short link or QR code? Host the file
+            on your website below.
           </>
         )}
+        {!link && <>Anyone can import the downloaded file under Endorsers → Import a guide.</>}
       </p>
       <details className="share-hosted">
-        <summary>Post the file on your website for a short link</summary>
+        <summary>Host on your own website for a short link</summary>
         <p className="hint">
-          Upload the downloaded file, paste its address here, and share the short link that opens it
-          in OpenSlate. Your site has to let other sites read the file: GitHub Pages and a GitHub
-          Gist's “Raw” link do; most websites (WordPress included) need the header{" "}
-          <code>Access-Control-Allow-Origin: *</code> added. Where they can't read it, voters get a
-          link to download it instead.
+          Upload the downloaded file to your website (or a GitHub Gist “Raw” link), paste its URL
+          below, and get a short link that opens directly in OpenSlate. Note: your web host needs to
+          allow cross-site reads (<code>Access-Control-Allow-Origin: *</code>), or voters will be
+          prompted to download the file instead.
         </p>
         <div className="row">
           <UrlField

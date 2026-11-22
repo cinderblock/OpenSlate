@@ -8,10 +8,15 @@ import { ComboBox, type SelectOption } from "./ui/Select";
 import { TextField } from "./ui/TextField";
 
 const FREE = "__free__";
-const FREE_TEXT = "New subject";
+const FREE_TEXT = "New race or issue";
 const NONE = "";
 
-const SUBJECT_KINDS = ["race", "measure", "candidate", "option"] as const;
+const SUBJECT_KINDS: Array<{ id: string; label: string }> = [
+  { id: "race", label: "Race" },
+  { id: "measure", label: "Measure" },
+  { id: "candidate", label: "Candidate" },
+  { id: "option", label: "Other" },
+];
 
 /**
  * Pick a subject from the user's imported slates, or enter a free-text one.
@@ -45,12 +50,12 @@ export function SubjectPicker({
           label: entry.subject.title,
           textValue: where ? `${entry.subject.title} · ${where}` : entry.subject.title,
           description: where || undefined,
-          badge: n > 0 ? `${n} issuer${n === 1 ? "" : "s"}` : undefined,
+          badge: n > 0 ? `${n} endorser${n === 1 ? "" : "s"}` : undefined,
         };
       }),
       {
         id: FREE,
-        label: "+ Enter a new subject…",
+        label: "+ Enter a custom race or issue…",
         textValue: FREE_TEXT,
         className: "ui-option-action",
       },
@@ -89,11 +94,11 @@ export function SubjectPicker({
   return (
     <div className="subject-picker">
       <ComboBox
-        label="Subject"
+        label="Race or measure"
         placeholder={
           imported.length > 0
-            ? `search ${imported.length} subjects from your slates…`
-            : "enter a new subject…"
+            ? `Search ${imported.length} races from your saved guides…`
+            : "Enter a race or measure…"
         }
         value={selected === NONE ? null : selected}
         onChange={updateFromSelect}
@@ -112,10 +117,10 @@ export function SubjectPicker({
           />
           <Segmented
             layout="stacked"
-            label="Kind"
+            label="Type"
             value={freeKind}
             onChange={updateFreeKind}
-            options={SUBJECT_KINDS.map((kind) => ({ id: kind, label: kind }))}
+            options={SUBJECT_KINDS}
           />
         </div>
       )}

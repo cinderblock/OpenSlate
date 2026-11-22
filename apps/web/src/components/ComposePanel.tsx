@@ -223,7 +223,7 @@ export function ComposePanel() {
 
   function addOther() {
     if (!pickedSubject) {
-      setError("pick or enter a subject");
+      setError("Pick or enter a race or measure first.");
       return;
     }
     setOthers((current) => [
@@ -254,11 +254,11 @@ export function ComposePanel() {
 
   function sign() {
     if (!identity) {
-      setError("create an identity first (Identities)");
+      setError("Create a publishing profile above before signing.");
       return;
     }
     if (positions.length === 0 && adopts.length === 0) {
-      setError("pick something on My ballot, or add one under Other positions");
+      setError("Pick at least one race on My ballot, or add one under Add another race or issue.");
       return;
     }
     try {
@@ -298,10 +298,10 @@ export function ComposePanel() {
 
   return (
     <section className="panel">
-      <h2>Compose a slate</h2>
+      <h2>Write a voter guide</h2>
       <p className="hint">
-        Your picks from My ballot, signed as a slate others can import. Public stances and
-        statements go in; private notes never do. Add any other race or issue under Other positions.
+        Turn your ballot picks into a signed voter guide you can share with friends or your
+        community. Your private notes are never included.
       </p>
 
       {/* On a wide screen: who's signing and the picks on the left; other
@@ -314,7 +314,7 @@ export function ComposePanel() {
 
           <div className="card">
             <div className="card-title">
-              <h3>My picks</h3>
+              <h3>Your ballot picks</h3>
               <span className="grow" />
               {elections.length > 0 && (
                 <Select
@@ -328,21 +328,22 @@ export function ComposePanel() {
             </div>
             {picks.length === 0 ? (
               <p className="hint">
-                Nothing picked{election ? ` for ${formatElectionDate(election)}` : ""} yet.{" "}
-                <Link to="/">Make your picks on My ballot</Link>, or add other positions.
+                No picks{election ? ` for ${formatElectionDate(election)}` : ""} yet.{" "}
+                <Link to="/">Make picks on My ballot</Link>, or add races on the right.
               </p>
             ) : (
               <>
                 <p className="hint">
-                  Untick a pick to keep it private. Change picks on <Link to="/">My ballot</Link>.
+                  Uncheck any pick to keep it private. Edit your picks on{" "}
+                  <Link to="/">My ballot</Link>.
                 </p>
                 <PageSearch
                   search={search}
                   label="Search your picks"
-                  placeholder="Search your picks by race, candidate, place or statement…"
+                  placeholder="Search your picks by race, candidate, area, or note…"
                 >
-                  {matchCount(shownPicks.length, picks.length, "picks", search.query)} The ones
-                  hidden here are still signed unless you untick them.
+                  {matchCount(shownPicks.length, picks.length, "picks", search.query)} Checked picks
+                  not shown in search are still included.
                 </PageSearch>
                 <ul className="pick-list">
                   {shownPicks.map((row) => (
@@ -365,31 +366,26 @@ export function ComposePanel() {
         </div>
 
         <div>
-          <MyLabelsCard onChange={() => setToken("")} />
-
           <div className="card">
-            <h3>Other positions</h3>
-            <p className="hint">
-              Any race or issue, on your ballot or not: pick a subject your imported slates know, or
-              enter a new one.
-            </p>
+            <h3>Add another race or issue</h3>
+            <p className="hint">Include any race or measure — even ones not on your own ballot.</p>
             <SubjectPicker key={pickerSeq} imported={imported} onChange={setPickedSubject} />
             <div className="grid">
               <Select
-                label="Stance"
+                label="Recommendation"
                 value={otherStance}
                 onChange={setOtherStance}
                 options={STANCE_OPTIONS}
               />
               <TextField
-                label="Choice (optional)"
-                placeholder="e.g. A. Candidate"
+                label="Candidate or choice (optional)"
+                placeholder="e.g. Jane Doe, or Yes"
                 value={otherChoice}
                 onChange={setOtherChoice}
               />
               {(myLabels.length > 0 || otherLabel !== NO_LABEL) && (
                 <Select
-                  label="Label"
+                  label="Custom label"
                   value={otherLabel}
                   onChange={(label) => {
                     setOtherLabel(label);
@@ -401,13 +397,13 @@ export function ComposePanel() {
               )}
             </div>
             <TextArea
-              label="Public statement (optional)"
-              placeholder="why you take this position"
+              label="Why you recommend this (optional, public)"
+              placeholder="A short explanation readers will see…"
               value={otherStatement}
               onChange={setOtherStatement}
             />
             <button type="button" onClick={addOther} disabled={!pickedSubject}>
-              Add position
+              Add to guide
             </button>
             {others.length > 0 && (
               <ul className="position-list">
@@ -425,7 +421,7 @@ export function ComposePanel() {
                       className="link danger"
                       onClick={() => removeOther(entry.id)}
                     >
-                      remove
+                      Remove
                     </button>
                   </li>
                 ))}
@@ -433,32 +429,14 @@ export function ComposePanel() {
             )}
           </div>
 
-          <AdoptCard
-            slates={slates}
-            election={election}
-            ownKey={identity?.publicKey}
-            added={fromSlates}
-            onAdd={(entry) => {
-              setFromSlates((current) => [...current, entry]);
-              // A copy's title and area fill in only what's still blank.
-              if (entry.context?.title && !title.trim()) setTitle(entry.context.title);
-              if (entry.context?.jurisdiction && !area.trim()) setArea(entry.context.jurisdiction);
-              setToken("");
-            }}
-            onRemove={(id) => {
-              setFromSlates((current) => current.filter((e) => e.id !== id));
-              setToken("");
-            }}
-          />
-
           <div className="card">
-            <h3>About this slate</h3>
+            <h3>Guide details</h3>
             <p className="hint">
-              Optional. A title readers see with your slate, and the area it speaks for.
+              Optional — give your guide a title and area so voters know what it covers.
             </p>
             <TextField
-              label="Title"
-              placeholder="e.g. Elm Street Tenants' November voter guide"
+              label="Guide title"
+              placeholder="e.g. Elm Street Neighbors' November Voter Guide"
               value={title}
               onChange={(text) => {
                 setTitle(text);
@@ -466,8 +444,8 @@ export function ComposePanel() {
               }}
             />
             <TextField
-              label="Area"
-              placeholder="e.g. us/ca/santa-clara-county"
+              label="Area code (optional)"
+              placeholder="e.g. us/ca/sf for San Francisco"
               description={area.trim() ? jurisdictionLabel(area.trim().toLowerCase()) : undefined}
               value={area}
               onChange={(text) => {
@@ -477,27 +455,58 @@ export function ComposePanel() {
             />
           </div>
 
+          <details className="card" open={myLabels.length > 0}>
+            <summary>Custom endorsement labels (optional)</summary>
+            <MyLabelsCard onChange={() => setToken("")} />
+          </details>
+
+          <details className="card" open={fromSlates.length > 0}>
+            <summary>Include endorsements from another guide (optional)</summary>
+            <AdoptCard
+              slates={slates}
+              election={election}
+              ownKey={identity?.publicKey}
+              added={fromSlates}
+              onAdd={(entry) => {
+                setFromSlates((current) => [...current, entry]);
+                // A copy's title and area fill in only what's still blank.
+                if (entry.context?.title && !title.trim()) setTitle(entry.context.title);
+                if (entry.context?.jurisdiction && !area.trim())
+                  setArea(entry.context.jurisdiction);
+                setToken("");
+              }}
+              onRemove={(id) => {
+                setFromSlates((current) => current.filter((e) => e.id !== id));
+                setToken("");
+              }}
+            />
+          </details>
+
           <div className="row">
             <button type="button" className="primary" onClick={sign}>
-              Sign slate ({positions.length} position{positions.length === 1 ? "" : "s"}
-              {adoptedCount > 0 && ` + ${adoptedCount} by reference`})
+              Sign & create guide ({positions.length} pick{positions.length === 1 ? "" : "s"}
+              {adoptedCount > 0 && ` + ${adoptedCount} linked`})
             </button>
           </div>
           {error && <p className="error">{error}</p>}
 
           {token && (
             <div className="card">
-              <TokenBox label="Shareable block" text={token} />
-              <p className="hint">
-                Kept in this browser (Identities → My slates); My ballot shows it on each race.
-              </p>
               {signedPayload && <ShareSlate token={token} payload={signedPayload} />}
-              <div className="row">
-                <button type="button" onClick={copyToken}>
-                  {copied ? "Copied!" : "Copy block"}
-                </button>
-              </div>
-              <RawInspector token={token} />
+              <p className="hint">
+                Saved under <Link to="/publish/identities">My profile</Link> and shown beside your
+                picks on My ballot.
+              </p>
+              <details>
+                <summary>Advanced: copy raw signed text</summary>
+                <TokenBox label="Signed guide text" text={token} />
+                <div className="row">
+                  <button type="button" onClick={copyToken}>
+                    {copied ? "Copied!" : "Copy raw text"}
+                  </button>
+                </div>
+                <RawInspector token={token} />
+              </details>
             </div>
           )}
         </div>

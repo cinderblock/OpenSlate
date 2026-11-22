@@ -58,12 +58,10 @@ export function MyLabelsCard({ onChange }: { onChange: () => void }) {
   }
 
   return (
-    <div className="card my-labels">
-      <h3>My labels</h3>
+    <div className="my-labels">
       <p className="hint">
-        Your own words for your positions, like “Endorsed” or “Recommended”. Anyone who imports your
-        slate reads a pick’s label instead of words like “leans for”; its stance still decides how
-        it counts. Labels you use are published with what they mean, in this order.
+        Define your own endorsement terms (like “Recommended” or “Top pick”) so readers see your
+        words alongside your picks.
       </p>
       {labels.length > 0 && (
         <ul className="label-list">

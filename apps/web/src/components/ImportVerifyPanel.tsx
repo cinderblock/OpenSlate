@@ -9,6 +9,7 @@ import { type SlateLink, unpackSlate } from "../lib/slateShare";
 import { type SlateImportSource, track } from "../lib/usage";
 import { FriendsGuideCard } from "./FriendsGuideCard";
 import { ScanQrButton } from "./Qr";
+import { STANCE_LABEL } from "./stanceOptions";
 import { FileDrop } from "./ui/FileDrop";
 import { UrlField } from "./ui/TextField";
 import { TokenField } from "./ui/Token";
@@ -141,23 +142,44 @@ export function ImportVerifyPanel({
         source: "from-slate",
       });
     }
-    setSaved("Saved to your collection.");
+    setSaved("Saved to your endorsers.");
   }
 
   const Wrapper = embedded ? "div" : "section";
   return (
     <Wrapper className={embedded ? "import-verify" : "panel"}>
-      {!embedded && <h2>Verify a slate</h2>}
+      {!embedded && <h2>Verify a voter guide</h2>}
       <p className="hint">
-        Paste a block, load one from a URL, open a file or scan a QR code. Verification is
-        cryptographic and happens entirely in your browser.
+        Open a guide file, load it from a web link, scan a QR code, or paste signed guide text.
+        Verification happens privately in your browser.
       </p>
 
       <div className="card">
+        <div className="row">
+          <FileDrop
+            accept={[".txt", ".json", ".slate", "application/json", "text/plain"]}
+            onFile={(file) => void loadFromFile(file)}
+            label="Open a guide file"
+            hint="or drop it here"
+          />
+          <ScanQrButton onScan={handleQrScan} label="Scan QR code" />
+        </div>
+        <div className="row">
+          <UrlField
+            className="grow"
+            aria-label="Guide URL"
+            placeholder="https://example.org/voter-guide.slate"
+            value={url}
+            onChange={setUrl}
+          />
+          <button type="button" onClick={() => void loadUrl(url, "url")} disabled={!url.trim()}>
+            Load from link
+          </button>
+        </div>
         <TokenField
-          label="Block"
-          rows={6}
-          placeholder="paste an OpenSlate block here"
+          label="Or paste signed guide text"
+          rows={5}
+          placeholder="Paste a shared OpenSlate guide here…"
           value={input}
           onChange={(text) => {
             setInput(text);
@@ -166,37 +188,20 @@ export function ImportVerifyPanel({
         />
         <div className="row">
           <button type="button" className="primary" onClick={() => verify(input)}>
-            Verify
+            Verify guide
           </button>
           <button type="button" onClick={save} disabled={!result?.valid}>
-            {embedded ? "Add to my sources" : "Save to collection"}
-          </button>
-          <ScanQrButton onScan={handleQrScan} label="Scan QR slate" />
-          <FileDrop
-            accept={[".txt", ".json", ".slate", "application/json", "text/plain"]}
-            onFile={(file) => void loadFromFile(file)}
-          />
-        </div>
-        <div className="row">
-          <UrlField
-            className="grow"
-            aria-label="Slate URL"
-            placeholder="https://example.org/my-slate.txt"
-            value={url}
-            onChange={setUrl}
-          />
-          <button type="button" onClick={() => void loadUrl(url, "url")} disabled={!url.trim()}>
-            Load from URL
+            {embedded ? "Add to my endorsers" : "Save to my endorsers"}
           </button>
         </div>
         {saved && <p className="hint">{saved}</p>}
         {unreadable && (
           <p className="hint">
-            You can still get it:{" "}
+            You can still import it:{" "}
             <a href={unreadable} target="_blank" rel="noopener noreferrer" download>
               download the file
             </a>
-            , then open it here.
+            , then open it above.
           </p>
         )}
       </div>
@@ -212,12 +217,12 @@ function VerifyResultView({ result, token }: { result: VerifyResult; token: stri
   return (
     <div className={`card result ${result.valid ? "ok" : "bad"}`}>
       <div className="card-title">
-        <strong>{result.valid ? "VALID" : "INVALID"}</strong>
+        <strong>{result.valid ? "Verified signature" : "Could not verify"}</strong>
         {result.issuerKey && <code className="key">{result.issuerKey}</code>}
       </div>
       {result.payload?.issuer.name && (
         <div>
-          {result.payload.issuer.name} <span className="hint">(self-asserted)</span>
+          {result.payload.issuer.name} <span className="hint">(name set by author)</span>
         </div>
       )}
       {result.errors.map((error) => (
@@ -235,7 +240,9 @@ function VerifyResultView({ result, token }: { result: VerifyResult; token: stri
           {result.payload.positions.map((position, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a static list that never reorders; titles can repeat
             <li key={`${position.subject.title}-${index}`}>
-              <span className={`stance stance-${position.stance}`}>{position.stance}</span>
+              <span className={`stance stance-${position.stance}`}>
+                {position.label ?? STANCE_LABEL[position.stance]}
+              </span>
               <span className="position-subject">
                 {position.subject.title}
                 {position.choice ? ` → ${position.choice}` : ""}

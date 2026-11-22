@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useActiveIdentity } from "../lib/identities";
+import { shortKey, useActiveIdentity } from "../lib/identities";
 import { CreateIdentity } from "./CreateIdentity";
 import { Select } from "./ui/Select";
 
@@ -20,20 +20,24 @@ export function SigningAs() {
   if (myIdentities.length === 1) {
     return (
       <p className="hint">
-        Signing as <strong>{identity?.name ?? "(unnamed)"}</strong>{" "}
-        <code className="key">{identity?.publicKey}</code>
+        Publishing as <strong>{identity?.name ?? "(unnamed)"}</strong>{" "}
+        {identity && (
+          <code className="key" title={identity.publicKey}>
+            (ID: {shortKey(identity.publicKey)})
+          </code>
+        )}
       </p>
     );
   }
   return (
     <Select
-      label="Signing as"
+      label="Publishing as"
       value={activeKey || (identity?.publicKey ?? null)}
       onChange={setActiveKey}
       options={myIdentities.map((id) => ({
         id: id.publicKey,
         label: id.name ?? "(unnamed)",
-        description: <code className="key">{id.publicKey}</code>,
+        description: <code className="key">ID: {shortKey(id.publicKey)}</code>,
         badge: id.kind ?? "individual",
       }))}
     />

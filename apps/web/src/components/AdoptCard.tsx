@@ -115,18 +115,15 @@ export function AdoptCard({
   }
 
   return (
-    <div className="card">
-      <h3>From another slate</h3>
-      <p className="hint">
-        Publishing someone else's list too? Take on their positions instead of retyping them.
-      </p>
+    <div className="adopt-inner">
+      <p className="hint">Include picks from another saved guide without retyping them.</p>
       {options.length === 0 ? (
-        <p className="hint">Import a slate for this election first (Sources).</p>
+        <p className="hint">Save a guide for this election under Endorsers first.</p>
       ) : (
         <>
           <Select
-            label="Slate"
-            placeholder="Choose a slate"
+            label="Guide"
+            placeholder="Choose a guide"
             value={sourceId}
             onChange={(id) => {
               setSourceId(id);
