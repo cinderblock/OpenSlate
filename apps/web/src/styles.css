@@ -1921,6 +1921,21 @@ button.source-chip {
   font-size: 0.8rem;
   color: var(--muted);
 }
+.find-address-row {
+  align-items: flex-end;
+}
+.find-service-details {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+}
+.find-service-details > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.find-service-details > .ui-segmented,
+.find-service-details > p {
+  margin-top: 0.5rem;
+}
 .find-panel {
   display: flex;
   flex-direction: column;

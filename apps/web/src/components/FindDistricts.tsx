@@ -60,9 +60,9 @@ import { TextField } from "./ui/TextField";
 type Method = "map" | "location" | "address";
 
 const METHODS: Array<{ id: Method; title: string; privacy: string }> = [
-  { id: "map", title: "Pick on a map", privacy: "On this device" },
-  { id: "location", title: "Use my location", privacy: "On this device" },
-  { id: "address", title: "Type my address", privacy: "Sent to a service you choose" },
+  { id: "address", title: "Enter my address", privacy: "Quickest · works in all 50 states" },
+  { id: "map", title: "Pick on a map", privacy: "Private · stays on this device" },
+  { id: "location", title: "Use my location", privacy: "Private · stays on this device" },
 ];
 
 /** The states the app has boundary files for, by name. */
@@ -148,7 +148,7 @@ export function FindDistricts({
   /** Switch to setting the area by hand, to fix or fill in what was found. */
   onAdjust: () => void;
 }) {
-  const [method, setMethod] = useState<Method | null>(null);
+  const [method, setMethod] = useState<Method>("address");
   const [found, setFound] = useState<Found | null>(null);
   // The state being looked in: the map's, and wherever the last lookup landed.
   const [state, setState] = useState<string | undefined>(() => startingState(area));
@@ -160,10 +160,10 @@ export function FindDistricts({
   // Which lookup couldn't answer: not an error to fix, so it gets a way around it.
   const [unavailable, setUnavailable] = useState<OnlineLookup | null>(null);
   const mapped = state !== undefined && hasStateGeo(state);
-  const { geo, error: geoError } = useStateGeo(method !== null && mapped ? state : undefined);
+  const { geo, error: geoError } = useStateGeo(method === "map" && mapped ? state : undefined);
 
   function choose(next: Method) {
-    setMethod((m) => (m === next ? null : next));
+    setMethod(next);
     setError(null);
     setUnavailable(null);
   }
@@ -497,20 +497,17 @@ function MapPanel({
       />
       {basemap === "off" ? (
         <p className="hint">
-          Drawn from Census boundaries stored with the app ({vintage}), so nothing about where you
-          click leaves this device. Zoom in and click your home. A street or satellite background
-          loads map images from {BASEMAP_SOURCE.recipient}, which can see roughly where you're
-          looking.
+          Zoom in and click near your home. Calculated entirely on this device using official
+          district boundaries ({vintage}).
         </p>
       ) : (
         <p className="hint">
-          The background loads map images from <strong>{BASEMAP_SOURCE.recipient}</strong>, so they
-          can see roughly where you're looking (switch it off to stop).{" "}
+          Zoom in and click near your home. Your districts are calculated on this device; street and
+          satellite tiles load from{" "}
           <a href={BASEMAP_SOURCE.policyUrl} target="_blank" rel="noreferrer">
-            Their privacy policy
-          </a>
-          . The districts are drawn from Census boundaries stored with the app ({vintage}), and
-          where you click is worked out on this device. Zoom in and click your home.
+            {BASEMAP_SOURCE.recipient}
+          </a>{" "}
+          (switch Background to Off for full privacy).
         </p>
       )}
     </div>
@@ -538,7 +535,7 @@ function LocationPanel({
         setBusy(false);
         onError(
           err.code === err.PERMISSION_DENIED
-            ? "Location permission was declined. You can pick on the map instead."
+            ? "Location access was denied. You can enter your address or pick on the map instead."
             : `Couldn't get your location: ${err.message || "unknown error"}`,
         );
       },
@@ -549,17 +546,15 @@ function LocationPanel({
   return (
     <div className="find-panel">
       <p className="hint">
-        Your browser will ask to share your location with this page. The districts are worked out
-        here, from the maps stored with the app; your location isn't sent anywhere by OpenSlate
-        (your browser or phone may use its own location service to find it). Use this at home: it
-        finds where you are, not where you're registered.
+        Uses your device's current location to match your districts right on this device — OpenSlate
+        never sends your location to a server. Best used while you're at home.
       </p>
       <button type="button" className="primary" onClick={locateMe} disabled={!supported || busy}>
         {busy
-          ? "Finding you…"
+          ? "Finding your districts…"
           : supported
-            ? "Find my districts here"
-            : "This browser can't share a location"}
+            ? "Use my current location"
+            : "Location isn't supported in this browser"}
       </button>
     </div>
   );
@@ -646,65 +641,74 @@ function AddressPanel({
 
   return (
     <div className="find-panel">
-      <TextField
-        label="Your address"
-        placeholder="street address, city, ZIP"
-        value={draft}
-        onChange={setDraft}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            void lookUp();
-          }
-        }}
-      />
-      <Segmented
-        label="Look it up with"
-        value={service}
-        onChange={setService}
-        options={services.map((key) => ({ id: key, label: ONLINE_LOOKUPS[key].name }))}
-      />
-      <div className={`consent${allowed ? " granted" : ""}`}>
-        <p>
-          {allowed ? "You allowed sending addresses to " : "Looking up sends your address to "}
-          <strong>{info.recipient}</strong>. {info.how}{" "}
-          <a href={info.policyUrl} target="_blank" rel="noreferrer">
-            Their privacy policy
-          </a>
-        </p>
-        {allowed && (
-          <button type="button" className="link" onClick={() => revoke(service)}>
-            Stop allowing {info.name}
-          </button>
-        )}
-      </div>
-      <div className="row">
+      <div className="row find-address-row">
+        <TextField
+          className="grow"
+          label="Home street address"
+          placeholder="123 Main St, City, State ZIP"
+          value={draft}
+          onChange={setDraft}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              void lookUp();
+            }
+          }}
+        />
         <button
           type="button"
           className="primary"
           onClick={() => void lookUp()}
           disabled={busy || !draft.trim()}
         >
-          {busy ? "Looking up…" : allowed ? "Look up" : `Allow ${info.name} and look up`}
+          {busy ? "Looking up…" : "Find my districts"}
         </button>
       </div>
-      <p className="hint">The address is remembered in this browser only, for next time.</p>
-      {service === "osm" && (
-        <p className="hint">
-          Search by{" "}
-          <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noreferrer">
-            Nominatim
-          </a>
-          , data ©{" "}
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-            OpenStreetMap contributors
-          </a>
-          .
-        </p>
+      <p className="hint">
+        Sent once to <strong>{info.name}</strong> to match your voting districts — never stored or
+        logged by OpenSlate.{" "}
+        <a href={info.policyUrl} target="_blank" rel="noreferrer">
+          Privacy policy
+        </a>
+        {allowed && (
+          <>
+            {" · "}
+            <button type="button" className="link" onClick={() => revoke(service)}>
+              Revoke permission
+            </button>
+          </>
+        )}
+      </p>
+      {services.length > 1 && (
+        <details className="find-service-details">
+          <summary>Change lookup service ({info.name})</summary>
+          <Segmented
+            label="Address lookup service"
+            value={service}
+            onChange={setService}
+            options={services.map((key) => ({ id: key, label: ONLINE_LOOKUPS[key].name }))}
+          />
+          <p className="hint">
+            {info.how} Sent to {info.recipient}.
+          </p>
+          {service === "osm" && (
+            <p className="hint">
+              Search by{" "}
+              <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noreferrer">
+                Nominatim
+              </a>
+              , data ©{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+                OpenStreetMap contributors
+              </a>
+              .
+            </p>
+          )}
+        </details>
       )}
       {choices && (
         <div className="find-choices">
-          <p className="hint">Several places match. Which one?</p>
+          <p className="hint">Multiple addresses matched — pick yours:</p>
           {choices.map((m) => (
             <button
               key={`${m.lon},${m.lat}`}
@@ -748,7 +752,9 @@ function FoundSummary({
   return (
     <div className="find-found" aria-live="polite">
       <p>
-        <strong>Found{found.places.length ? `: ${found.places.join(" · ")}` : ""}</strong>
+        <strong>
+          Matched your ballot area{found.places.length ? `: ${found.places.join(" · ")}` : ""}
+        </strong>
         {found.from && <span className="hint"> ({found.from})</span>}
       </p>
       <ul className="find-found-list">
@@ -799,15 +805,15 @@ function FoundSummary({
         </p>
       )}
       <p className="hint">
-        From {found.via}. Your ballot is updated.{" "}
+        Matched via {found.via}.{" "}
         <button type="button" className="link" onClick={onAdjust}>
-          Adjust by hand
+          Edit manually
         </button>
         {onShowMap && (
           <>
             {" · "}
             <button type="button" className="link" onClick={onShowMap}>
-              Show it on the map
+              View on map
             </button>
           </>
         )}

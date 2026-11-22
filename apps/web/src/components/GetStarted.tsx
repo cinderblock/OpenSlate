@@ -173,11 +173,11 @@ export function GetStarted({ again }: { again: boolean }) {
 
   return (
     <section className="panel get-started">
-      <h2>{again ? "Set up for an election" : "Plan your vote"}</h2>
+      <h2>{again ? "Set up an election" : "Plan your vote"}</h2>
       <p className="get-started-lead">
-        Tell us where you vote and whose endorsements you trust, and see them side by side on your
-        own ballot, race by race. No account: everything stays {IS_DESKTOP_APP ? "on" : "in"}{" "}
-        {THIS_DEVICE}.
+        Enter where you vote and choose the endorsers you trust to see all their recommendations
+        side by side on your ballot. No account needed — everything stays{" "}
+        {IS_DESKTOP_APP ? "on" : "in"} {THIS_DEVICE}.
       </p>
       {again ? (
         <p>
@@ -197,7 +197,7 @@ export function GetStarted({ again }: { again: boolean }) {
           <p className="setup-step-done">
             <MapPin className="icon" />{" "}
             <span className="grow">
-              {isAreaSet(area) ? describeArea(area) : "Every race, anywhere"}
+              {isAreaSet(area) ? describeArea(area) : "All races"}
               {election && <span className="hint"> · {formatElectionDate(election)}</span>}
             </span>
             <button type="button" className="link" onClick={() => setAreaDone(false)}>
@@ -237,9 +237,9 @@ export function GetStarted({ again }: { again: boolean }) {
       )}
 
       <p className="hint">
-        Have endorsements from a friend, or rather browse every source yourself?{" "}
+        Have a voter guide from a friend, or want to browse all endorsers?{" "}
         <Link to="/sources" search={{ add: true }}>
-          Add endorsements on the Sources page →
+          Go to Endorsers →
         </Link>
       </p>
     </section>
@@ -278,53 +278,51 @@ function StepActions({ sticky, children }: { sticky?: boolean; children: React.R
 function AboutOpenSlate() {
   return (
     <details className="setup-about">
-      <summary>What is OpenSlate?</summary>
+      <summary>How OpenSlate works</summary>
       <p>
-        A free tool for lining up the endorsements you trust on your ballot, and for sharing
-        endorsements anyone can check. Every endorsement is signed, so you can see who issued it and
-        that nobody changed it along the way.
+        OpenSlate is a free, non-partisan tool that puts endorsements from newspapers, parties,
+        civic groups, and friends right onto your personal ballot. Every guide is digitally signed
+        so you can see where it came from and know it hasn't been tampered with.
       </p>
       <ul>
         {!isPublicSite() && (
           <li>
             <FlaskConical className="icon" />
             <span>
-              <strong>Alpha.</strong> Written by AI with a human watching over it, so things might
-              be wrong, change, or break. Check what matters, and help fix what isn't right.
+              <strong>Early preview.</strong> Always double-check names, districts, and endorsements
+              against your official voter guide.
             </span>
           </li>
         )}
         <li>
           <Lock className="icon" />
           <span>
-            <strong>No account.</strong> Your picks, notes and signing keys stay{" "}
-            {IS_DESKTOP_APP ? "on" : "in"} {THIS_DEVICE}. They're never sent to us, and reach others
-            only when you share them.
+            <strong>Private by design.</strong> No accounts, no tracking. Your picks, notes, and
+            saved location stay {IS_DESKTOP_APP ? "on" : "in"} {THIS_DEVICE} unless you choose to
+            share them.
           </span>
         </li>
         <li>
           <Code className="icon" />
           <span>
-            <strong>Open source.</strong> Every line is public on GitHub under the MIT license: read
-            it, check it, or help build it.
+            <strong>Free & open source.</strong> Anyone can inspect the code on GitHub or help
+            improve it.
           </span>
         </li>
         <li>
           <Server className="icon" />
           {IS_DESKTOP_APP ? (
             <span>
-              <strong>Runs on your computer.</strong>{" "}
+              <strong>Works offline.</strong>{" "}
               {CATALOG_BUILT_IN
-                ? "This edition carries a copy of the public endorsements and voter guides, so planning your ballot works with no internet. "
+                ? "Includes a built-in copy of public endorsements and voter guides so you can plan your ballot without internet. "
                 : ""}
-              Polls, forecasts and results still need a connection.
+              Live election counts and polls still need a connection.
             </span>
           ) : (
             <span>
-              <strong>Don't want to use this website?</strong> Run OpenSlate on your own computer:
-              the desktop app for Windows, macOS and Linux comes with or without a built-in copy of
-              the endorsements, for planning your ballot offline. Or host the app's plain files on
-              any web server.
+              <strong>Prefer an offline app?</strong> You can download the OpenSlate desktop app for
+              Windows, macOS, or Linux to plan your ballot offline.
             </span>
           )}
         </li>
@@ -336,16 +334,16 @@ function AboutOpenSlate() {
         {" · "}
         {IS_DESKTOP_APP ? (
           <a href={DESKTOP_DOWNLOADS_URL} target="_blank" rel="noreferrer">
-            Newer versions
+            Check for updates
           </a>
         ) : (
           <>
             <a href={DESKTOP_DOWNLOADS_URL} target="_blank" rel="noreferrer">
-              Download the desktop app
+              Download desktop app
             </a>
             {" · "}
             <a href={`${REPO_URL}#how-to-run`} target="_blank" rel="noreferrer">
-              How to run your own
+              Self-host guide
             </a>
           </>
         )}
@@ -478,17 +476,15 @@ function AreaStep({
     [summaries],
   );
 
-  if (catalogLoading) return <ProgressBar label="Loading the public catalog" value={0} />;
+  if (catalogLoading) return <ProgressBar label="Loading available elections…" value={0} />;
   if (catalogError) {
     return (
       <>
-        <p className="error">Couldn't load the public catalog: {catalogError.message}</p>
-        <p>
-          You can still add endorsements yourself: paste one a friend sent, or load one from a link.
-        </p>
+        <p className="error">Couldn't load the endorsement directory: {catalogError.message}</p>
+        <p>You can still add a voter guide from a friend using a link, file, or QR code.</p>
         <StepActions>
           <Link to="/sources" search={{ add: true }} className="button-link primary">
-            Add endorsements myself
+            Import a guide
           </Link>
         </StepActions>
       </>
@@ -499,9 +495,9 @@ function AreaStep({
 
   return (
     <>
-      <p>
-        This trims a statewide list to the races on your ballot. It stays{" "}
-        {IS_DESKTOP_APP ? "on" : "in"} {THIS_DEVICE}, and you can change it any time.
+      <p className="hint">
+        We use this to show only the races on your ballot. It stays {IS_DESKTOP_APP ? "on" : "in"}{" "}
+        {THIS_DEVICE}, and you can change it anytime.
       </p>
       {/* The next upcoming election is picked already; a choice only when there is one. */}
       {elections.length > 1 && (
@@ -515,7 +511,7 @@ function AreaStep({
             today,
           ).map((option, i) => ({
             ...option,
-            badge: `${elections[i]?.[1] ?? 0} organizations`,
+            badge: `${elections[i]?.[1] ?? 0} endorsers`,
           }))}
         />
       )}
@@ -530,7 +526,7 @@ function AreaStep({
             way out, and only once there's a picker to pass up. */}
         {!loading && !isAreaSet(area) && (
           <button type="button" className="hollow" onClick={onNext}>
-            Show every race instead
+            Skip — show all races
           </button>
         )}
         <button
@@ -539,7 +535,7 @@ function AreaStep({
           onClick={onNext}
           disabled={loading || !isAreaSet(area)}
         >
-          Next →
+          Continue →
         </button>
       </StepActions>
     </>
@@ -688,19 +684,19 @@ function SourcesStep({
       <h3 id="setup-sources-heading" ref={headingRef} tabIndex={-1}>
         <span className="setup-step-number">2</span> Whose endorsements do you trust?
       </h3>
-      <p>
-        Follow a few for {formatElectionDate(election)}: a party, a newspaper, groups that share
-        your values. Mark ones you disagree with too: what they back counts against it on your
-        ballot, and what they oppose counts for it. You can change this later on the Sources page.
+      <p className="hint">
+        Follow a few groups for {formatElectionDate(election)} — a newspaper, party, union, or local
+        club. Mark groups you disagree with too to flip their recommendations on your ballot. You
+        can update these anytime under Endorsers.
       </p>
       <SummariesWait summaries={summaries} />
       {organizations > 0 && (
         <PageSearch
           search={search}
-          label="Search organizations"
-          placeholder="Search organizations by name, site or place…"
+          label="Search endorsers"
+          placeholder="Search organizations, newspapers, or cities…"
         >
-          {matchCount(shownCount, organizations, "organizations", search.query)}
+          {matchCount(shownCount, organizations, "endorsers", search.query)}
         </PageSearch>
       )}
       <div className="setup-sources">
@@ -713,14 +709,14 @@ function SourcesStep({
         {shownOthers.length > 0 &&
           (search.searching ? (
             <fieldset className="setup-group">
-              <legend>Based elsewhere</legend>
+              <legend>Based in other areas</legend>
               {shownOthers.map(renderItem)}
             </fieldset>
           ) : (
             <fieldset className="setup-group">
               <legend>
                 <button type="button" className="link" onClick={() => setShowOthers((v) => !v)}>
-                  {showOthers ? "▾" : "▸"} {others.length} more based elsewhere
+                  {showOthers ? "▾" : "▸"} {others.length} more based in other areas
                 </button>
               </legend>
               {showOthers && others.map(renderItem)}
@@ -728,27 +724,34 @@ function SourcesStep({
           ))}
       </div>
       <p className="hint">
-        These are secondhand reports: a researcher's signed record of what each organization
-        published.
+        Endorsements are collected from each organization's public guide, with links to the original
+        source.
         {ballots.length > 0 && (
           <>
             {" "}
-            The official candidate list from{" "}
-            {ballots.map((s) => s.entry.attribution?.of.name ?? s.entry.slug).join(" and ")} is
-            included, so every race shows its whole field.
+            Official candidate lists from{" "}
+            {ballots.map((s) => s.entry.attribution?.of.name ?? s.entry.slug).join(" and ")} are
+            included automatically so you see every candidate on your ballot.
           </>
         )}
       </p>
       {organizations > 0 && (
-        <Checkbox className="setup-download-all" isSelected={downloadAll} onChange={setDownloadAll}>
-          <span>
-            <strong>Download all {organizations} organizations' lists, not just my picks</strong>
-            <span className="hint ui-option-note">
-              More private: the server can't tell whose recommendations you use. The ones you didn't
-              pick are kept for comparison, not followed. It's a bigger download.
+        <details className="setup-about">
+          <summary>Extra privacy option</summary>
+          <Checkbox
+            className="setup-download-all"
+            isSelected={downloadAll}
+            onChange={setDownloadAll}
+          >
+            <span>
+              <strong>Download all {organizations} guides instead of only my picks</strong>
+              <span className="hint ui-option-note">
+                Hides which specific groups you chose from the web server. Only the groups you
+                selected above will be followed; the rest stay saved for comparison.
+              </span>
             </span>
-          </span>
-        </Checkbox>
+          </Checkbox>
+        </details>
       )}
       <StepActions sticky>
         <span className="grow" />
@@ -756,13 +759,13 @@ function SourcesStep({
             way out, and only when there's still something to download. */}
         {selected.size === 0 && (ballots.length > 0 || downloadAll) && (
           <button type="button" className="hollow" onClick={onNext}>
-            {downloadAll ? "Download without following" : "See the ballot without following anyone"}
+            {downloadAll ? "Download all without following" : "Skip — just show my ballot"}
           </button>
         )}
         <button type="button" className="primary" onClick={onNext} disabled={selected.size === 0}>
           {selected.size === 0
-            ? "Follow and see my ballot →"
-            : `${followLabel.charAt(0).toUpperCase()}${followLabel.slice(1)} and see my ballot →`}
+            ? "Follow & see my ballot →"
+            : `${followLabel.charAt(0).toUpperCase()}${followLabel.slice(1)} & see my ballot →`}
         </button>
       </StepActions>
     </>

@@ -36,33 +36,33 @@ export const ONLINE_LOOKUPS: Record<OnlineLookup, OnlineLookupInfo> = {
   osm: {
     key: "osm",
     name: "OpenStreetMap",
-    recipient: "the OpenStreetMap Foundation (Nominatim)",
-    how: "Your browser sends the address straight to OpenStreetMap's search, gets back a point on the map, and this device works out the districts from it.",
+    recipient: "the OpenStreetMap Foundation",
+    how: "Finds the map coordinates for your address; your districts are matched locally on this device.",
     policyUrl: "https://osmfoundation.org/wiki/Privacy_Policy",
   },
   census: {
     key: "census",
     name: "US Census Bureau",
     recipient: relayHost
-      ? `OpenSlate's relay (${relayHost}), which passes it to the US Census Bureau geocoder`
-      : "this site's OpenSlate server, which passes it to the US Census Bureau geocoder",
-    how: "The Census Bureau matches the address to its official district maps. Our relay only forwards it: nothing is stored, logged or cached.",
+      ? `OpenSlate's relay (${relayHost}), forwarded to the US Census Bureau`
+      : "this site's server, forwarded to the US Census Bureau",
+    how: "Matches your address to official US Census voting districts. OpenSlate only forwards the lookup — nothing is stored or logged.",
     policyUrl: "https://www.census.gov/about/policies/privacy.html",
   },
   "google-key": {
     key: "google-key",
-    name: "Google (your key)",
-    recipient: "Google's Civic Information API, straight from this browser with your own API key",
-    how: "Google returns the contests on that address's ballot, and their districts fill in yours. Only this browser and Google see the address and the key.",
+    name: "Google (your API key)",
+    recipient: "Google Civic Information, directly from your browser",
+    how: "Looks up your ballot directly using your own Google API key. Only your browser and Google see the address.",
     policyUrl: "https://policies.google.com/privacy",
   },
   google: {
     key: "google",
-    name: "Google (via OpenSlate)",
+    name: "Google Civic",
     recipient: relayHost
-      ? `OpenSlate's relay (${relayHost}), which asks Google's Civic Information API with OpenSlate's key`
-      : "this site's OpenSlate server, which asks Google's Civic Information API",
-    how: "Google returns the contests on that address's ballot, and their districts fill in yours. Our relay only forwards it: nothing is stored, logged or cached.",
+      ? `OpenSlate's relay (${relayHost}), forwarded to Google Civic Information`
+      : "this site's server, forwarded to Google Civic Information",
+    how: "Looks up your ballot contests through Google Civic Information. OpenSlate only forwards the request — nothing is stored or logged.",
     policyUrl: "https://policies.google.com/privacy",
   },
 };

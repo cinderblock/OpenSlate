@@ -143,15 +143,15 @@ export function AreaPicker({
       >
         <Radio value="find" variant="card">
           <span>
-            <strong>Find them for me</strong>
+            <strong>Find my districts</strong>
             <span className="hint ui-option-note">
-              Click a map, use your location, or type your address
+              Enter your address, click a map, or use your location
             </span>
           </span>
         </Radio>
         <Radio value="manual" variant="card">
           <span>
-            <strong>Choose them myself</strong>
+            <strong>Select manually</strong>
             <span className="hint ui-option-note">
               Pick your city and district numbers from lists
             </span>
@@ -182,18 +182,18 @@ export function AreaPicker({
         {needsState && <p className="hint">Choose your state to see its cities and districts.</p>}
         {state && localities.count === 0 && (
           <p className="hint">
-            Nothing imported is filed under a city or county in {stateLabel(state)} yet. Your
-            districts below are yours whether or not anything is.
+            No city or county races are loaded for {stateLabel(state)} yet, but you can still set
+            your state and congressional districts below.
           </p>
         )}
 
         {!needsState && localities.count > 0 && (
           <fieldset>
-            <legend>City, county or local area</legend>
+            <legend>City, county, or local area</legend>
             {localities.count > CHIP_LIMIT && (
               <SearchField
                 className="area-search"
-                placeholder={`search ${localities.count} areas…`}
+                placeholder={`Filter ${localities.count} areas…`}
                 value={filter}
                 onChange={setFilter}
               />
@@ -214,7 +214,7 @@ export function AreaPicker({
                 );
               })}
               {localities.hidden > 0 && (
-                <span className="hint">+{localities.hidden} more, search to find yours</span>
+                <span className="hint">+{localities.hidden} more — type above to filter</span>
               )}
             </div>
           </fieldset>
@@ -235,11 +235,11 @@ export function AreaPicker({
                   <div key={family} className="district-field">
                     <Select
                       label={label}
-                      placeholder="not set"
+                      placeholder="Not set"
                       value={current ?? null}
                       onChange={(n) => setDistrict(family, n === NOT_SET ? "" : n)}
                       options={[
-                        { id: NOT_SET, label: "not set", className: "ui-option-quiet" },
+                        { id: NOT_SET, label: "Not set", className: "ui-option-quiet" },
                         ...numbers.map((n) => {
                           // What the state calls it: 35A, Third Middlesex.
                           const called = districtName(family, n);
@@ -264,8 +264,8 @@ export function AreaPicker({
               })}
             </div>
             <p className="hint">
-              Races in a kind of district you haven't set stay hidden. “No race” means nothing on
-              this ballot is filed under that district.
+              Leave a district blank if you don't know it; you can add it later. “No race” means
+              that seat isn't on the ballot in this election.
             </p>
           </fieldset>
         )}
