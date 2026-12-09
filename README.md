@@ -238,6 +238,46 @@ races, setup reads every slate first, with a progress bar.
 The goal: give citizens deeper insight into the things they care about, without
 relying solely on simplified endorsements from a single newspaper or org.
 
+## How OpenSlate compares
+
+OpenSlate works alongside other voter tools rather than replacing them: every
+race on your ballot links straight to Ballotpedia and your official voter
+guide.
+
+The difference is how recommendations work. You choose which people and
+groups to follow, and their recommendations line up side by side on your
+ballot. Each list (a *slate*) is digitally signed, so you can check who wrote
+it, and your own picks stay private in your browser, with no account.
+
+- **[Ballotpedia](https://ballotpedia.org/)** is an encyclopedia of American
+  politics, with a sample ballot lookup by address and pages on candidates and
+  measures. Go there to read up on a race. Endorsements on Ballotpedia arrive
+  through its Endorsement Portal; on OpenSlate, endorsers publish signed
+  slates they can share anywhere.
+- **[VOTE411](https://www.vote411.org/)**, from the League of Women Voters
+  Education Fund, gives you a personalized ballot, your polling place, and
+  candidates' answers to the League's questionnaire, in English and Spanish.
+  OpenSlate doesn't cover registration or polling places; it shows where the
+  people and groups you trust land on each race.
+- **[Vote Smart](https://votesmart.org/)** tracks voting records,
+  interest-group ratings, campaign finance, and candidates' answers to its
+  Political Courage Test, with VoteEasy to match you to candidates. Go there to
+  dig into a candidate's record and positions. OpenSlate lines up
+  recommendations for the ballot in front of you.
+- **[BallotReady](https://www.ballotready.org/)** builds a personalized ballot
+  with candidate info and endorsements from public organizations, collected by
+  its team. OpenSlate's public catalog of endorsements is optional and
+  replaceable, and anyone can publish a slate, including you and your friends.
+- **[iSideWith](https://www.isidewith.com/)** matches you to candidates and
+  parties through an issues quiz. OpenSlate skips the quiz and shows what
+  people and groups you already trust recommend.
+- **[Sway](https://www.sway.co/)** is the closest in spirit: you "Vote With"
+  leaders to get their ballot recommendations, and a Sway Score of verified
+  voters shows each leader's reach. That means signing in and being checked
+  against state voter rolls. OpenSlate trades that verification for privacy
+  and portability: slates are signed text you can share anywhere and follow
+  without an account.
+
 ## How to Run
 
 OpenSlate is decentralized-first: signing and verifying always happen on your
