@@ -1,37 +1,31 @@
 # Porting OpenSlate to another language
 
-OpenSlate is intentionally small so that a competent developer can implement
-it in any language in an afternoon. This guide is the shortest path from
-"never seen this format" to "passing the conformance test vectors."
+OpenSlate is intentionally small so you can implement it in any language in an afternoon. This guide is the shortest path from reading the format to passing every conformance test vector.
 
-The normative reference is [SPEC.md](../SPEC.md); this guide is informative.
+[SPEC.md](../SPEC.md) is the normative reference; this guide is informative.
 
 ## What you need
 
-Just four primitives, all standard:
+Four standard primitives:
 
 | Primitive | Used for |
 | --- | --- |
-| **Ed25519 / EdDSA** ([RFC 8032](https://www.rfc-editor.org/rfc/rfc8032)) | Sign and verify |
-| **JCS canonical JSON** ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)) | Stable bytes for the header and payload |
-| **Base64URL without padding** ([RFC 7515 §2](https://www.rfc-editor.org/rfc/rfc7515)) | Token segments |
-| **Base58btc** | Encoding `ed25519:<base58>` public/secret keys |
+| **Ed25519 / EdDSA** ([RFC 8032](https://www.rfc-editor.org/rfc/rfc8032)) | Signing and verifying |
+| **JCS canonical JSON** ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)) | Deterministic bytes for header and payload |
+| **Base64URL without padding** ([RFC 7515 §2](https://www.rfc-editor.org/rfc/rfc7515)) | Encoding token segments |
+| **Base58btc** | Encoding `ed25519:<base58>` public and secret keys |
 
-Most languages have all four in their standard library or a single mainstream
-package. No JOSE library is required — the JWS-compact shape is three
-base64url segments joined by `.`, nothing more.
+Most languages offer all four in the standard library or one mainstream package. You do not need a JOSE library: the JWS-compact token is just three Base64URL segments joined by `.`.
 
 ## Five-minute mental model
 
-A signed OpenSlate token is just:
+A signed OpenSlate token is:
 
-```
+```text
 b64u( jcs(header) ) "." b64u( jcs(payload) ) "." b64u( ed25519_sign(secret, ascii(b64u(header) "." b64u(payload))) )
 ```
 
-That's the whole format. The header is a JWS header with three fields; the
-payload is the [`SlatePayload`](../packages/core/schema/openslate.schema.json)
-schema. Both are canonicalized (JCS) before encoding.
+The header is a three-field JWS header, and the payload conforms to [`SlatePayload`](../packages/core/schema/openslate.schema.json). Both are canonicalized with JCS before Base64URL encoding.
 
 ## Sign (pseudocode)
 
@@ -64,8 +58,8 @@ function verify(token):
     payload  = parse_json(utf8_decode(base64url_no_pad_decode(payload_seg)))
     sig      = base64url_no_pad_decode(sig_seg)
 
-    if header.alg != "EdDSA":           reject("unsupported alg")
-    if header.typ != "openslate+jws":   warn  ("unexpected typ")    # warn, not reject
+    if header.alg != "EdDSA":            reject("unsupported alg")
+    if header.typ != "openslate+jws":    warn  ("unexpected typ")    # warn, not reject
     if header.kid != payload.issuer.key: reject("kid does not match issuer.key")
 
     if not payload matches SlatePayload schema (closed): reject("schema")
@@ -78,41 +72,21 @@ function verify(token):
     return ok(payload)
 ```
 
-Verification uses the **wire bytes** of `header_seg.payload_seg` directly —
-do NOT re-canonicalize the parsed header/payload before verifying. (Re-canonicalizing
-would be redundant and would mask any sender bug; verifying the bytes that were
-actually signed is the whole point.)
+Verify over the **exact wire bytes** of `header_seg.payload_seg`. Do not re-canonicalize the parsed header or payload before checking the signature; re-canonicalizing is redundant and would mask sender bugs.
 
-## The four pitfalls
+## Common pitfalls
 
-These are the bugs every porter hits at least once. If your conformance run
-fails, suspect these in order:
+If your conformance tests fail, check these five issues in order:
 
-1. **Object key sort.** JCS sorts by **UTF-16 code unit**, not by byte value or
-   by Unicode codepoint. For ASCII these all agree, but `"é"` and `"é"`
-   normalize differently and surrogate-pair characters sort by their UTF-16
-   units, not codepoints. Most languages' built-in sort works if your string
-   comparison is on UTF-16 code units (JavaScript: native; Python: `sorted`
-   over `str`; Go: `sort.Strings` is byte-wise — needs care for non-ASCII).
-2. **Base64URL with padding.** RFC 7515 mandates **no** trailing `=`
-   characters. Many base64url helpers default to padding. Strip it.
-3. **JSON number formatting.** OpenSlate only uses one bounded number
-   (`weight ∈ [0, 1]`); format it as you would a JavaScript `Number` (no
-   trailing zeros, no `+`/leading-zero exponents). Stick to the ECMAScript
-   `Number.prototype.toString` rules and you're fine.
-4. **Closed schema.** Verifiers MUST reject payloads carrying fields not
-   defined in the schema. If your validator silently drops unknown fields,
-   add a strict-mode flag. The `negative/unknown-payload-field` vector
-   exercises this directly.
+1. **Object key sort order:** JCS sorts object keys by **UTF-16 code unit**, not by UTF-8 byte value or Unicode code point. ASCII keys match either way, but non-ASCII characters and surrogate pairs can differ. JavaScript's default sort and Python's `sorted` over `str` work on UTF-16/code units as needed (note: Go's `sort.Strings` is byte-wise and needs care for non-ASCII keys).
+2. **Base64URL padding:** RFC 7515 forbids trailing `=` characters. Many Base64URL encoders include padding by default, so strip it.
+3. **JSON number formatting:** OpenSlate uses only one bounded floating-point number (`weight ∈ [0, 1]`). Format numbers according to ECMAScript `Number.prototype.toString` rules (no trailing zeros, no `+` or leading-zero exponents).
+4. **Closed schema:** Verifiers MUST reject payloads with unknown fields. If your validator silently strips extra fields, enable strict mode. The `negative/unknown-payload-field` vector tests this directly.
+5. **Exact key match:** `issuer.key` and `header.kid` must be byte-identical. Do not trim or normalize either value; the wire bytes are authoritative.
 
-A fifth, smaller pitfall: **`issuer.key` and `header.kid` must be byte-identical.**
-Trim whitespace and normalize neither one — the bytes the wire carries are
-authoritative.
+## Testing against conformance vectors
 
-## Test against the conformance vectors
-
-The repository ships [`vectors/`](../vectors/) — JSON test vectors that the TS
-reference passes byte-for-byte. Run your implementation against them:
+The [`vectors/`](../vectors/) directory holds JSON test vectors that the TypeScript reference implementation passes byte-for-byte. Run your implementation against both sets:
 
 ```text
 for each file in vectors/positive/:
@@ -128,38 +102,22 @@ for each file in vectors/negative/:
     each substring in file.expect.error_contains must appear (case-insensitive) in your errors
 ```
 
-If all positive vectors round-trip byte-for-byte and all negative vectors
-fail with matching errors, your implementation is interoperable with the
-reference. See [`vectors/README.md`](../vectors/README.md) for the file
-shapes.
+When every positive vector round-trips byte-for-byte and every negative vector fails with matching errors, your implementation is interoperable with the reference. See [`vectors/README.md`](../vectors/README.md) for the vector file schemas.
 
-## Minimum viable port
+## Recommended build order
 
-For a brand-new port, implement in this order — each step is independently
-testable:
+Build and test each layer in order:
 
-1. **`encode_public_key` / `decode_public_key`** — `ed25519:` + base58btc round
-   trip. Test: the keys in `vectors/keys.json` decode to the documented
-   `public_key_hex`.
-2. **`jcs(value)`** — recursive sort + minimal JSON. Test: produce
-   `file.canonical_header` and `file.canonical_payload` for every positive
-   vector.
-3. **`sign(payload, seed)`** — wire the JCS output through Ed25519. Test:
-   produce `file.token` for every positive vector.
-4. **`verify(token)`** — implement the verify pseudocode. Test: accept every
-   positive vector, reject every negative.
+1. **`encode_public_key` / `decode_public_key`:** Implement `ed25519:` + Base58btc round-tripping. Check that every key in `vectors/keys.json` decodes to its documented `public_key_hex`.
+2. **`jcs(value)`:** Implement recursive key sorting and minimal JSON serialization. Check that it produces `file.canonical_header` and `file.canonical_payload` for every positive vector.
+3. **`sign(payload, seed)`:** Wire JCS output through Ed25519. Check that it reproduces `file.token` for every positive vector.
+4. **`verify(token)`:** Implement the verify flow above. Check that every positive vector succeeds and every negative vector fails.
 
-After step 4 you're done. The schema validation can be as thorough as your
-language's tooling allows; the canonical JSON schema lives at
-[`packages/core/schema/openslate.schema.json`](../packages/core/schema/openslate.schema.json)
-and has a stable `$id` you can `$ref` from your own tests.
+For schema validation, you can validate against the published JSON Schema at [`packages/core/schema/openslate.schema.json`](../packages/core/schema/openslate.schema.json), which has a stable `$id` you can `$ref` in tests.
 
-## Things you do NOT need
+## Things you do not need
 
-- A JWS or JOSE library. Implement the three-segment dot-join directly.
-- A JWT library. OpenSlate is JWS-compact, not a JWT (no `exp` claim format,
-  no Base64URL of JSON-of-headers).
-- A canonical-CBOR or COSE implementation. Stay in JSON.
-- A revocation framework. There is no revocation in v1; use `expires_at` and
-  re-issue. Key rotation is announced via `/.well-known/openslate.json`
-  (informative; see SPEC §7).
+- **A JWS or JOSE library:** Joining and splitting three Base64URL segments on `.` is simpler and avoids library quirks.
+- **A JWT library:** OpenSlate uses JWS-compact, not JWT (no JWT `exp` claim format).
+- **CBOR or COSE:** Stay in JSON.
+- **A revocation system:** v1 has no revocation; publishers use `expires_at` and re-issue, and announce key rotation via `/.well-known/openslate.json` (informative; see SPEC §7).

@@ -1,8 +1,8 @@
 # @openslate/core
 
-The reference implementation of the [OpenSlate](../../SPEC.md) standard. Pure
-TypeScript, runs anywhere Bun/Node/browsers do. This package is the single source
-of truth for the format — every OpenSlate app imports it.
+The reference TypeScript implementation of the [OpenSlate](../../SPEC.md) standard. It runs anywhere Bun, Node, or browsers run, and serves as the single source of truth imported by every OpenSlate app.
+
+## Quick start
 
 ```ts
 import { createSlate, verifySlate, generateKeyPair } from "@openslate/core";
@@ -20,25 +20,27 @@ const result = verifySlate(token);
 // { valid: true, payload: {...}, issuerKey: "ed25519:...", errors: [], warnings: [] }
 ```
 
-## Modules
+## Core modules
 
-- `schema` — zod schemas + inferred types; the canonical data model.
-- `canonical` — RFC 8785 (JCS) canonical JSON + UTF-8 helpers.
-- `crypto` — Ed25519 keygen/sign/verify, key encoding (`ed25519:<base58>`).
-- `envelope` — JWS-compact encode/decode + signature check.
-- `slate` — high-level `buildSlate` / `signSlate` / `createSlate` / `verifySlate` / `parseSlate`.
-- `identity` — key pair + metadata, with secure-storage (de)serialization.
-- `ballot` — ballot listings (SPEC §8.2) and `resolveChoice`: where a position's
-  choice stands against them (listed by `choice_id`, name or nickname rule; a
-  suggestion only; an uncertified write-in; off the ballot).
-- `names` — candidate-name matching behind `resolveChoice` (`samePerson`,
-  `matchBallotName`).
+- `schema`: Zod schemas and inferred TypeScript types for the canonical data model.
+- `canonical`: RFC 8785 (JCS) canonical JSON serialization and UTF-8 helpers.
+- `crypto`: Ed25519 key generation, signing, verification, and `ed25519:<base58>` key encoding.
+- `envelope`: JWS-compact encoding, decoding, and signature checking.
+- `slate`: High-level `buildSlate`, `signSlate`, `createSlate`, `verifySlate`, and `parseSlate` helpers.
+- `identity`: Key pairs, metadata, and storage serialization.
+- `ballot`: Ballot listings (SPEC §8.2) and `resolveChoice` for matching choices by `choice_id`, name, nickname rule, suggestion, uncertified write-in, or off-ballot status.
+- `names`: Candidate-name matching helpers behind `resolveChoice` (`samePerson`, `matchBallotName`).
 
 ## Dependencies
 
-Minimal and audited: [`@noble/curves`](https://github.com/paulmillr/noble-curves)
-(Ed25519), [`@scure/base`](https://github.com/paulmillr/scure-base) (base58 /
-base64url), [`zod`](https://zod.dev) (validation). JCS is implemented in-house.
+Minimal and audited:
 
-Run `bun run schema` to emit `schema/openslate.schema.json` for other-language
-implementers.
+- [`@noble/curves`](https://github.com/paulmillr/noble-curves) (Ed25519)
+- [`@scure/base`](https://github.com/paulmillr/scure-base) (Base58 and Base64URL)
+- [`zod`](https://zod.dev) (schema validation)
+
+JCS canonicalization is implemented in-house.
+
+## JSON Schema export
+
+Run `bun run schema` to emit `schema/openslate.schema.json` for implementers in other languages.

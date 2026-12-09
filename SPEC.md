@@ -101,45 +101,21 @@ Secret keys, when serialized (e.g. for backup), use the same scheme over the
 | `uri` | string | no | Link for more info. |
 | `ballot` | `BallotContest` | no | How the ballot prints the contest: heading, measure number and label, how many to vote for (§3.14). Not part of identity. |
 
-Two positions refer to the same real-world item when their `id` matches. Absent an
-`id`, consumers fall back to `(title, jurisdiction, election)` matching.
+Two positions refer to the same real-world item when their `id` matches. Absent an `id`, consumers fall back to matching on `(title, jurisdiction, election)`.
 
-**`jurisdiction`** is a path: lowercase segments joined by `/`, each inside
-the one before it. Paths compare without regard to case; publishers SHOULD
-write them in lower case.
+#### Jurisdiction paths (`jurisdiction`)
 
-1. The first segment is the country, by its ISO 3166-1 alpha-2 code: `us`,
-   `de`, `nz`. A contest the whole country votes on is filed under that
-   segment alone.
-2. The second is the country's first-level division, by the part of its
-   ISO 3166-2 code after the hyphen: `us/ca` (US-CA), `de/by` (DE-BY),
-   `au/nsw` (AU-NSW). These two segments together are the path's *region*.
-   A statewide contest is filed under the region alone.
-3. Any further segment is a place or a district inside what comes before it.
-   - A **place** is a slug of its name: ASCII letters, digits and hyphens,
-     accents dropped (`us/tx/san-antonio`). A county is `<name>-county`, or
-     whatever a county is called there (`us/la/orleans-parish`), so that it
-     can't be taken for the city of the same name. Where a ballot listing
-     (§8.2) files a place under a path, others SHOULD use that path.
-   - A place MAY always be filed under the county it is in:
-     `us/ma/middlesex-county/lexington` is the same place as
-     `us/ma/lexington`. It MUST be, where another place in the region has its
-     name: Pennsylvania has 22 Washington Townships, so one of them is
-     `us/pa/greene-county/washington-township`, and
-     `us/pa/washington-township` names none. A consumer deciding whose
-     ballot a contest is on SHOULD take either form for a place whose name
-     is the only one in its region. The two forms are still two strings to
-     anything that compares paths (§3.3's identity fallback), so slates
-     about one contest SHOULD spell its place one way: the listing's.
-   - A **district** is `<family>-<id>`: district `<id>` of a family of
-     districts. Its `<id>` is the district's number without leading zeros
-     (`cd-07` is `cd-7`); a lettered district's number and letter in lower
-     case (Minnesota's House district 35A is `hd-35a`, Alaska's Senate
-     district I is `sd-i`); a named district's name as a slug
-     (Massachusetts' Third Middlesex Senate district is `sd-third-middlesex`).
+`jurisdiction` is a path of lowercase segments joined by `/`, each inside the one before it. Paths compare without regard to case; publishers SHOULD write them in lowercase.
 
-For the United States, the families a state's voters all belong to have the
-same keys in every state, so nobody has to look one up:
+1. The first segment is the country, using its ISO 3166-1 alpha-2 code (`us`, `de`, `nz`). A contest the whole country votes on is filed under that segment alone.
+2. The second segment is the country's first-level division, using the part of its ISO 3166-2 code after the hyphen (`us/ca` for US-CA, `de/by` for DE-BY, `au/nsw` for AU-NSW). Together, these first two segments form the path's *region*. A statewide contest is filed under the region alone.
+3. Any further segment is a place or a district inside the segment before it:
+   - A **place** is a slug of its name: ASCII letters, digits, and hyphens, with accents dropped (`us/tx/san-antonio`). A county is `<name>-county`, or whatever a county is called there (`us/la/orleans-parish`), so it cannot be mistaken for a city of the same name. Where a ballot listing (§8.2) files a place under a path, other publishers SHOULD use that path.
+   - A place MAY always be filed under its county: `us/ma/middlesex-county/lexington` names the same place as `us/ma/lexington`. It MUST be filed under its county where another place in the same region shares its name: Pennsylvania has 22 Washington Townships, so one of them is `us/pa/greene-county/washington-township`, and `us/pa/washington-township` names none.
+   - A consumer deciding whose ballot a contest is on SHOULD accept either form for a place whose name is unique in its region. Because the two forms are still distinct strings when comparing paths (§3.3's identity fallback), slates about the same contest SHOULD spell its place consistently, preferring the ballot listing's spelling.
+   - A **district** is `<family>-<id>`: district `<id>` of a family of districts. Its `<id>` is the district number without leading zeros (`cd-07` is `cd-7`), a lowercase number-and-letter pair for lettered districts (Minnesota's House district 35A is `hd-35a`, Alaska's Senate district I is `sd-i`), or a slug for named districts (Massachusetts' Third Middlesex Senate district is `sd-third-middlesex`).
+
+For the United States, the district families every voter in a state belongs to use the same keys in every state, so no lookup is needed:
 
 | Family | Districts of |
 | --- | --- |
@@ -165,23 +141,15 @@ village, borough or city that shares it takes its kind instead:
 `us/vt/woodstock` is the town, `us/vt/woodstock-village` the village inside
 it, `us/vt/st-albans-city` the city beside the town of St. Albans.
 
-A state whose two chambers are elected from one set of districts
-(Washington's legislative districts) still files a Senate race under `sd` and
-a House race under `hd`: the key says which chamber's race it is. Other
-families (`us/ca/coa-4`, a Court of Appeal district; `us/dc/ward-3`) are the
-region's own. A consumer that doesn't know a family's key MUST still treat
-`<letters>-<digits>` as a district, and MAY treat any other unknown segment as
-a place.
+A state whose two chambers share one set of districts (such as Washington's legislative districts) still files a Senate race under `sd` and a House race under `hd`, because the key identifies the chamber. Other families (`us/ca/coa-4` for a Court of Appeal district, `us/dc/ward-3`) are defined by the region.
 
-**`district`** says who votes on a contest when that is narrower than its
-`jurisdiction`: a county lists a school board's trustee area under the county,
-but only that trustee area's voters have it on their ballot. It is a path in
-the form of `jurisdiction`: segments after the first two name ever smaller
-areas, each inside the one before it. A segment `<family>-<id>`, where
-`<family>` is lowercase letters and `<id>` is digits or a single letter, is
-district `<id>` of a family of districts drawn within the path before it
-(ids compare as numbers when they are digits: `ta-04` is `ta-4`). Any other
-segment names a place (a city, a special district). For example:
+A consumer that does not recognize a family key MUST still treat `<letters>-<digits>` as a district, and MAY treat any other unknown segment as a place.
+
+#### Narrowing with `district`
+
+`district` specifies who votes on a contest when that area is narrower than `jurisdiction`. For example, a county may file a school board trustee area under the county, even though only voters in that trustee area see it on their ballot.
+
+It uses the same path syntax as `jurisdiction`: segments after the first two name progressively smaller areas, each inside the one before it. A segment `<family>-<id>`, where `<family>` is lowercase letters and `<id>` is digits or a single letter, names district `<id>` within the preceding path (numeric IDs compare as numbers, so `ta-04` equals `ta-4`). Any other segment names a place, such as a city or special district. Examples:
 
 | `district` | Meaning |
 | --- | --- |
@@ -190,20 +158,13 @@ segment names a place (a city, a special district). For example:
 | `us/ca/orange-county/sup-4` | Orange County's supervisorial district 4 |
 | `us/ca/irvine-ranch-water-district/div-5` | Division 5 of Irvine Ranch Water District |
 
-Consumers MAY use `district` to decide whose ballot a contest is on. One that
-can't tell whether a voter is in a district SHOULD say so, not guess. Because
-`district` is not part of identity, slates that omit it, or disagree about
-it, still refer to the same subject; a ballot listing's (§8.2) value is the
-one to prefer.
+Consumers MAY use `district` to decide whose ballot a contest appears on. A consumer that cannot tell whether a voter is in a district SHOULD say so rather than guessing. Because `district` is not part of subject identity, slates that omit or disagree on it still refer to the same subject; prefer a ballot listing's (§8.2) value when available.
 
-**`voted_in`** lists where a contest is on the ballot when its `jurisdiction`
-is a region whose path doesn't show what it contains. A path shows
-containment only by its prefix (`us/ca/sf` is in `us/ca`), so a measure filed
-under `us/ca/bay-area` says nothing about whose ballot it is on, and a region's
-name doesn't settle it either: one Bay Area measure is put to five counties,
-another to nine. `voted_in` names them, each a path like `jurisdiction`. A
-voter in any one of them has the contest on their ballot, as if it were filed
-under that path; `district`, if also given, still narrows it. For example:
+#### Multi-jurisdiction contests (`voted_in`)
+
+`voted_in` lists where a contest appears on the ballot when its `jurisdiction` is a region whose path does not express what it contains. Path containment works only by prefix (`us/ca/sf` is inside `us/ca`), so a measure filed under `us/ca/bay-area` does not say which counties vote on it (one Bay Area measure goes to five counties, another to nine).
+
+Each entry in `voted_in` is a path in the same form as `jurisdiction`. A voter in any listed jurisdiction has the contest on their ballot as if it were filed under that path; `district`, if also present, still narrows it. Example:
 
 ```json
 {
@@ -242,16 +203,12 @@ every jurisdiction that votes on it, so that slates agree.
 | `statement` | string | no | Free-text endorsement / rationale. |
 | `source` | string | no | URL backing the position. |
 
-A `statement` that gives someone else's words (an attributed slate's quote of
-its source, §3.9) gives them whole. The quoted words are the source's own,
-verbatim, and where any of the passage they come from is left out, an
-ellipsis (`…`) marks the omission at the point it was made: the start, the
-end or the middle. A quote cut short with nothing to show it changes what
-the source said by leaving the rest out. Publishers MUST NOT cut one that
-way, and SHOULD give `source` with any quoting `statement`. Consumers that
-show a `statement` SHOULD show its `source` link with it, so the whole of
-what was said is one step away, and MUST NOT shorten a statement for display
-without showing that it was shortened and offering the rest.
+#### Quoting statements
+
+A `statement` that quotes someone else's words (an attributed slate's quote of its source, §3.9) gives them whole and verbatim. Where any part of the passage is omitted, an ellipsis (`…`) marks the omission at the point it was made (start, middle, or end). Cutting a quote short without marking the omission alters what the source said.
+
+- **Publishers** MUST NOT truncate a quote without marking omissions, and SHOULD provide `source` alongside any quoting `statement`.
+- **Consumers** showing a `statement` SHOULD display its `source` link alongside it, and MUST NOT shorten a statement for display without indicating it was shortened and offering the full text.
 
 ### 3.5 `Reference` — a claimed cross-endorsement
 
@@ -417,16 +374,15 @@ A publisher MAY use either method, or both in one slate: copy positions into
 
 At least one of `uri` or `slate` MUST be present.
 
-**Subject identity.** A subject's identity is its `id` when present, otherwise
-the triple (`title`, `jurisdiction`, `election`), where absent compares equal
-to absent. Two subjects are the same if their identities are equal. To adopt a
-position, copy its subject as it appears in the adopted slate.
+#### Subject identity
 
-**Semantics.** The adopting slate's entity (its `attribution.of` if the slate
-is secondhand, otherwise its `issuer`) is claimed to hold the selected
-positions of the adopted slate: their `stance`, `choice` and `weight`. Each
-adopted position keeps its own `statement`, `source` and `label`; the label's
-definition is the adopted slate's (§3.17).
+A subject's identity is its `id` when present; otherwise, it is the triple `(title, jurisdiction, election)`, where absent compares equal to absent. Two subjects are the same if their identities are equal. To adopt a position, copy its subject as it appears in the adopted slate.
+
+#### Semantics
+
+The adopting slate's entity (its `attribution.of` if secondhand, otherwise its `issuer`) is claimed to hold the selected positions of the adopted slate: their `stance`, `choice`, and `weight`. Each adopted position keeps its own `statement`, `source`, and `label`, and the label's definition comes from the adopted slate (§3.17).
+
+#### Resolving an adoption
 
 Consumers resolving an adoption:
 
@@ -506,12 +462,9 @@ as someone follows it.
 
 ### 3.14 How the ballot prints it — `BallotContest`, `BallotChoice`
 
-What a ballot prints about a contest and its choices, as data, so that a
-consumer can lay out (or print) a faithful copy of the ballot without reading
-anything out of free text. A ballot listing (§8.2) supplies these; any other
-slate MAY copy them from one. None of it is part of identity: slates that
-leave it out, or disagree, still name the same subject and choice, and
-consumers SHOULD prefer a listing's values.
+These objects record what a ballot prints about a contest and its choices as structured data, so consumers can lay out or print a faithful ballot without parsing free text. A ballot listing (§8.2) supplies these fields, and any other slate MAY copy them from a listing.
+
+Neither object is part of subject or choice identity. Slates that omit or disagree on them still refer to the same subject and choice, and consumers SHOULD prefer a ballot listing's values.
 
 `Subject.ballot` is a `BallotContest`:
 
@@ -601,12 +554,9 @@ say which of several acceptable choices the issuer prefers.
 
 ### 3.17 The issuer's own words — `label`, `LabelDefinition`
 
-Issuers describe their positions in their own terms: a chapter that
-"endorses" by a 75% vote and "recommends" by a simple majority, a paper's
-"Recommended" and "No recommendation", a union's "Priority endorsement". The
-six stances (§3.6) can't hold that vocabulary, and a consumer that shows only
-the stance puts its own words in the issuer's mouth. `Position.label` carries
-the issuer's term; `stance` still says how the position counts.
+Issuers describe their positions in their own terms: a chapter might "endorse" by a 75% vote and "recommend" by a simple majority, a newspaper might use "Recommended" and "No recommendation", or a union might award a "Priority endorsement". Because the six stances (§3.6) cannot capture every organization's vocabulary, showing only a stance puts the consumer's words in the issuer's mouth.
+
+`Position.label` carries the issuer's own term, while `stance` still determines how the position counts.
 
 - `label` is a short phrase, written as the issuer writes it. It MAY go with
   any stance. Positions with the same label in one slate SHOULD share a
@@ -921,6 +871,7 @@ such additions ship with a coordinated spec revision). Incompatible changes bump
   adopting another slate's positions by reference. Verifiers built before this
   revision reject slates that use it (closed schema, §3.8), so consumers should
   upgrade before publishers adopt it.
+
 - **2026-05-31** — Added optional `attribution` field to `SlatePayload` (§3.9)
   and conventional `kind: "researcher"` (§7.1). Amended in place rather than
   bumping `v`; the format was unadopted at the time.

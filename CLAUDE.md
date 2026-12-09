@@ -1,7 +1,7 @@
 # OpenSlate: notes for agents
 
-`README.md` covers what the project is and how it's deployed; `SPEC.md` is the
-format. Living plans are in `plans/`.
+`README.md` covers what the project is; `docs/` covers using, hosting and
+deploying it; `SPEC.md` is the format. Living plans are in `plans/`.
 
 ## No central server
 
@@ -17,9 +17,9 @@ project's own catalog the only one the app can use.
 
 ## Pushing
 
-Pushing `master` deploys openslate.us and api.openslate.us (README →
-Deployment). Before pushing, run `git log origin/master..HEAD` in its own call
-and read it. Other threads' commits riding along are fine: push, and name them
+Pushing `master` deploys openslate.us and api.openslate.us
+([docs/deployment.md](docs/deployment.md)). Before pushing, run
+`git log origin/master..HEAD` in its own call and read it. Other threads' commits riding along are fine: push, and name them
 in your report. If a thread's plan says one of them mustn't deploy yet, say so.
 
 ## One app for every state
