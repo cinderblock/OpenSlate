@@ -277,3 +277,14 @@ and `decryptIdentityBackup`.
 
 Why it matters: an org officer who backed up from the web app can't sign the same key with the
 CLI without re-exporting it unencrypted.
+
+## SPEC.md and the code disagree on `typ` rejection and payload value types
+
+Found 2026-12-08 during the docs rewrite. SPEC §6.2 step 3 says to reject a block whose
+`header.typ` isn't `"openslate+jws"`, but `packages/core/src/slate.ts` (around line 134) and
+`docs/PORTING.md` only warn. SPEC §4 says payloads use only strings, `weight`, and
+`write_in: true`, though v1 also has integers (`v`, `rank`, `vote_for`, `ranks`) and other
+booleans (`retention`, `incumbent`). Reproduce: read SPEC §4 and §6.2 beside `slate.ts`.
+
+Why it matters: a second implementation that follows the spec would reject blocks the reference
+accepts, and could mishandle the integer and boolean fields.
